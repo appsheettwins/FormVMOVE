@@ -56,7 +56,7 @@ body {
   text-align: center;
   font-size: 22px;
   font-weight: 700;
-  margin-bottom: 24px;
+  margin-bottom: 16px;
   padding-bottom: 16px;
   position: relative;
   background: linear-gradient(90deg, #ff6a00, #ff2d55, #34c759);
@@ -82,8 +82,22 @@ body {
   color: #d4af37;
   font-size: 15px;
   font-weight: 600;
-  margin-bottom: 20px;
+  margin-bottom: 12px;
   min-height: 20px;
+}
+
+#sessionCounter {
+  display: none;
+  text-align: center;
+  background: #f0fdf4;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  margin: 0 auto 18px auto;
+  width: fit-content;
 }
 
 .form-group {
@@ -212,6 +226,7 @@ body {
 
   <div id="formPage">
     <div id="lineNameDisplay"></div>
+    <div id="sessionCounter"></div>
 
     <div id="form">
       <div class="form-group">
@@ -266,10 +281,12 @@ body {
 const LIFF_ID = "2008940385-hkDtMTsg";
 const GAS_URL = "https://script.google.com/macros/s/AKfycbyygVxywjy4MKAcxTmr7Idu_LPtK_AECsomy4CL_mSzom5XBZdmE8P-xDttAfAhcyxp/exec";
 
-const AUTO_CLOSE_LIFF = true;
+// ตั้งค่า false เพื่อไม่ให้ปิดหน้าต่างอัตโนมัติ ผู้ใช้สามารถพิมพ์ข้อมูลต่อได้เรื่อยๆ จนกว่าจะกดปิดเอง
+const AUTO_CLOSE_LIFF = false;
 
 let profile = {};
 let activities = [];
+let submittedCount = 0;
 
 async function init() {
   try {
@@ -306,4 +323,185 @@ async function loadActivities() {
 
     actSet.forEach(a => {
       const o = document.createElement("option");
-      o.value
+      o.value = o.textContent = a;
+      sel.appendChild(o);
+    });
+  } catch (error) {
+    console.error('Error loading activities:', error);
+    activities = [
+      { activity: "ธรรมยาตราเชียงราย", item: "รถบัสปรับอากาศ", travelTime: "08:00 น." },
+      { activity: "ธรรมยาตราเชียงราย", item: "รถตู้", travelTime: "09:00 น." }
+    ];
+    renderBackupActivities();
+  }
+}
+
+function renderBackupActivities() {
+  const sel = document.getElementById("activity");
+  const actSet = [...new Set(activities.map(a => a.activity))];
+  actSet.forEach(a => {
+    const o = document.createElement("option");
+    o.value = o.textContent = a;
+    sel.appendChild(o);
+  });
+}
+
+function updateItems() {
+  const act = document.getElementById("activity").value;
+  const itemSel = document.getElementById("item");
+  while (itemSel.options.length > 1) itemSel.remove(1);
+  if (!act) return;
+
+  const filteredItems = activities.filter(a => a.activity === act);
+  filteredItems.forEach(a => {
+    const o = document.createElement("option");
+    o.value = a.item;
+    o.textContent = a.item;
+    itemSel.appendChild(o);
+  });
+}
+
+function checkForm() {
+  const inputName = document.getElementById('inputName').value.trim();
+  const phone = document.getElementById('phone').value;
+  const activity = document.getElementById('activity').value;
+  const item = document.getElementById('item').value;
+  const ok = inputName && phone.length === 10 && activity && item;
+  document.getElementById("saveBtn").disabled = !ok;
+}
+
+function buildConfirmMessage({ inputName, phone, activity, item, travelTime }) {
+  const displayName = inputName.startsWith("คุณ") ? inputName : `คุณ${inputName}`;
+  const departTime = travelTime && travelTime !== "-" ? travelTime : "13.30 น.";
+
+  return [
+    "✨รายละเอียดร่วมกิจกรรม",
+    `👤 ${displayName}`,
+    `🎀 ${activity}`,
+    `🎁  ${item}`,
+    `📱 ${phone}`,
+    `🚌 ออกเดินทางเวลา: ${departTime}`,
+    "⏰ กรุณามาก่อนเวลาออกเดินทางอย่างน้อย 30 นาทีนะคะ",
+    "📍 จุดขึ้นรถบัส: วิหารคด 1 เสา B2",
+    "",
+    "💕 หากติดธุระไม่สะดวกไปร่วมกิจกรรม กรุณาแจ้งยกเลิกล่วงหน้าอย่างน้อย 30 นาทีน้า 💕"
+  ].join("\n");
+}
+
+async function sendMessageViaLiff(messageText) {
+  if (typeof liff === "undefined") {
+    return { sent: false, reason: "ไม่พบ LIFF SDK" };
+  }
+
+  if (!liff.isInClient()) {
+    return {
+      sent: false,
+      reason: "บันทึกข้อมูลแล้ว (เปิดจากภายนอกแชต LINE จึงส่งข้อความเข้าแชตอัตโนมัติไม่ได้)"
+    };
+  }
+
+  try {
+    await liff.sendMessages([
+      {
+        type: "text",
+        text: messageText
+      }
+    ]);
+    return {
+      sent: true,
+      reason: "ส่งข้อความยืนยันเข้าแชต LINE เรียบร้อยแล้ว"
+    };
+  } catch (err) {
+    console.error("liff.sendMessages error:", err);
+    return {
+      sent: false,
+      reason: "บันทึกข้อมูลแล้ว แต่ส่งข้อความเข้าแชตไม่สำเร็จ (ตรวจสอบสิทธิ์ chat_message.write)"
+    };
+  }
+}
+
+async function submitForm() {
+  const btn = document.getElementById('saveBtn');
+  btn.disabled = true;
+  btn.textContent = "⌛ กำลังส่งข้อมูล...";
+
+  const inputName = document.getElementById('inputName').value.trim();
+  const phone = document.getElementById('phone').value.trim();
+  const activity = document.getElementById('activity').value;
+  const item = document.getElementById('item').value;
+  const travelTime = activities.find(a => a.activity === activity && a.item === item)?.travelTime || "-";
+
+  const payload = {
+    userId: profile.userId || "guest",
+    displayName: profile.displayName || "guest",
+    inputName: inputName,
+    phone: phone,
+    activity: activity,
+    item: item,
+    travelTime: travelTime
+  };
+
+  try {
+    await fetch(GAS_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: {
+        "Content-Type": "text/plain",
+      },
+      body: JSON.stringify(payload)
+    });
+
+    const confirmText = buildConfirmMessage({ inputName, phone, activity, item, travelTime });
+    const liffResult = await sendMessageViaLiff(confirmText);
+
+    submittedCount += 1;
+    const counterEl = document.getElementById('sessionCounter');
+    counterEl.style.display = "block";
+    counterEl.innerText = `📋 บันทึกแล้ว ${submittedCount} รายการในรอบนี้`;
+
+    showSuccessUI(inputName, phone, activity, item, travelTime, liffResult.reason);
+
+    if (liffResult.sent && AUTO_CLOSE_LIFF && typeof liff !== "undefined" && liff.isInClient()) {
+      setTimeout(() => {
+        liff.closeWindow();
+      }, 600);
+    }
+
+  } catch (error) {
+    console.error(error);
+    alert('เกิดข้อผิดพลาดในการเชื่อมต่อ');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "🚀 บันทึกข้อมูล";
+  }
+}
+
+function showSuccessUI(inputName, phone, activity, item, travelTime, statusMessage) {
+  document.getElementById('form').style.display = "none";
+  document.getElementById('lineNameDisplay').style.display = "none";
+  document.getElementById('summary').style.display = "block";
+  document.getElementById('lineSendStatus').innerText = statusMessage || "บันทึกข้อมูลสำเร็จ";
+  document.getElementById('sumText').innerHTML = `
+    <div><strong>👤 ชื่อ-สกุล:</strong> ${inputName}</div>
+    <div><strong>📞 เบอร์โทร:</strong> ${phone}</div>
+    <div><strong>🚩 กิจกรรม:</strong> ${activity}</div>
+    <div><strong>🚌 รายการ:</strong> ${item}</div>
+    <div><strong>🕒 เวลาเดินทาง:</strong> ${travelTime}</div>
+  `;
+}
+
+function resetForm() {
+  document.getElementById('inputName').value = '';
+  document.getElementById('phone').value = '';
+  document.getElementById('activity').selectedIndex = 0;
+  document.getElementById('item').innerHTML = '<option value="">-- เลือกรายการ --</option>';
+  document.getElementById('summary').style.display = 'none';
+  document.getElementById('form').style.display = 'block';
+  document.getElementById('lineNameDisplay').style.display = 'block';
+  document.getElementById('saveBtn').disabled = true;
+}
+
+init();
+</script>
+</body>
+</html>
