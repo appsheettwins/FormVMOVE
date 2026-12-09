@@ -345,7 +345,6 @@ const STORAGE_KEY = "vmove_user_info_v1";
 
 let profile = {};
 let activities = [];
-// เก็บทุกรายการ: { inputName, phone, activity, item, travelTime }
 let allEntries = [];
 
 function loadSavedUserInfo() {
@@ -468,9 +467,8 @@ function addItemToList() {
   allEntries.push({ inputName, phone, activity, item, travelTime });
   saveUserInfoLocally(inputName, phone);
 
-  // เคลียร์เฉพาะช่องกิจกรรม-รายการ (คงชื่อและเบอร์โทรไว้เผื่อเพิ่มกิจกรรมต่อ หรือกดปุ่ม "👤 คนถัดไป" เพื่อเปลี่ยนชื่อ)
-  document.getElementById('activity').selectedIndex = 0;
-  document.getElementById('item').innerHTML = '<option value="">-- เลือกรายการ --</option>';
+  // คงชื่อ เบอร์โทร และกิจกรรมเดิมไว้ เพื่อให้เลือกรายการเดินทางเพิ่มต่อได้ทันที
+  document.getElementById('item').selectedIndex = 0;
 
   renderCart();
   checkButtons();
@@ -482,7 +480,6 @@ function removeEntry(index) {
   checkButtons();
 }
 
-// จัดกลุ่มข้อมูลตามรายชื่อ + เบอร์โทร (รักษาลำดับคนที่กรอกก่อน-หลัง)
 function groupEntriesByPerson(entries) {
   const map = new Map();
   entries.forEach((entry, idx) => {
@@ -518,7 +515,7 @@ function renderCart() {
       <div class="person-group-title">
         👤 ${pIdx + 1}. ${person.inputName} (${person.phone})
       </div>
-      ${person.items.map((it, iIdx) => `
+      ${person.items.map(it => `
         <div class="cart-subitem">
           <div>• 🎀 ${it.activity} — 🎁 ${it.item} (🚌 ${it.travelTime})</div>
           <button type="button" class="btn-remove" onclick="removeEntry(${it.originalIndex})">ลบ</button>
@@ -529,33 +526,52 @@ function renderCart() {
 }
 
 function buildPersonMessage(person) {
-  const items = person.items;
+  const totalItems = person.items.length;
+
+  // จัดกลุ่มรายการย่อยตามชื่อกิจกรรม (ถ้ากิจกรรมเดียวกันหลายรายการ จะแสดงเวลาออกเดินทางครั้งเดียว)
+  const activityMap = new Map();
+  person.items.forEach(entry => {
+    if (!activityMap.has(entry.activity)) {
+      activityMap.set(entry.activity, {
+        activity: entry.activity,
+        travelTime: entry.travelTime,
+        subItems: []
+      });
+    }
+    activityMap.get(entry.activity).subItems.push(entry.item);
+  });
+
+  const activityGroups = Array.from(activityMap.values());
+  const hasMultipleActivities = activityGroups.length > 1;
+
   const headerLines = [
-    `✨รายละเอียดร่วมกิจกรรม${items.length > 1 ? ` (${items.length} รายการ)` : ""}`,
+    `✨รายละเอียดร่วมกิจกรรม${totalItems > 1 ? ` (${totalItems} รายการ)` : ""}`,
     `👤 ${person.inputName}`,
     `📱 ${person.phone}`,
     ""
   ];
 
-  const itemLines = items.map((entry, idx) => {
-    const prefix = items.length > 1 ? `${idx + 1}. ` : "";
-    const indent = items.length > 1 ? "   " : "";
+  const activityLines = activityGroups.map((group, idx) => {
+    const prefix = hasMultipleActivities ? `${idx + 1}. ` : "";
+    const indent = hasMultipleActivities ? "   " : "";
+    const subItemLines = group.subItems.map(sub => `${indent}🎁 ${sub}`);
+
     return [
-      `${prefix}🎀 ${entry.activity}`,
-      `${indent}🎁 ${entry.item}`,
-      `${indent}🚌 ออกเดินทางเวลา: ${entry.travelTime}`
+      `${prefix}🎀 ${group.activity}`,
+      ...subItemLines,
+      `${indent}🚌 ออกเดินทางเวลา: ${group.travelTime}`
     ].join("\n");
   });
 
   const footerLines = [
     "",
-    "⏰ กรุณามาก่อนเวลาออกเดินทางอย่างน้อย 30 นาทีนะคะ",
+    "⏰ กรุณามาก่อนเวลาออกเดินทางอย่างน้อย 30 นาที",
     "📍 จุดขึ้นรถบัส: วิหารคด 1 เสา B2",
     "",
-    "💕 หากติดธุระไม่สะดวกไปร่วมกิจกรรม กรุณาแจ้งยกเลิกล่วงหน้าอย่างน้อย 30 นาทีน้า 💕"
+    "💕 หากติดธุระไม่สะดวกไปร่วมกิจกรรม กรุณาแจ้งยกเลิกล่วงหน้าอย่างน้อย 30 นาที 💕"
   ];
 
-  return [...headerLines, itemLines.join("\n"), ...footerLines].join("\n");
+  return [...headerLines, activityLines.join("\n"), ...footerLines].join("\n");
 }
 
 async function submitAll() {
@@ -563,7 +579,6 @@ async function submitAll() {
   btn.disabled = true;
   btn.textContent = "⌛ กำลังบันทึกและส่งข้อความ...";
 
-  // ถ้ารายการล่าสุดในฟอร์มยังไม่ได้กดปุ่ม "+ เพิ่มลงรายการ" ให้เก็บเข้ารายการให้อัตโนมัติ
   const inputName = document.getElementById('inputName').value.trim();
   const phone = document.getElementById('phone').value.trim();
   const curActivity = document.getElementById('activity').value;
@@ -583,7 +598,6 @@ async function submitAll() {
   const messagesPerPerson = groupedPeople.map(person => buildPersonMessage(person));
 
   try {
-    // 1. บันทึกลง Google Sheets ทีละรายการ
     for (const entry of allEntries) {
       const payload = {
         userId: profile.userId || "guest",
@@ -603,7 +617,6 @@ async function submitAll() {
       });
     }
 
-    // 2. ส่งเข้า LINE แยก 1 ข้อความ ต่อ 1 รายชื่อ (แบ่งส่งชุดละไม่เกิน 5 ข้อความตามลิมิตของ LINE)
     let statusMsg = `ส่งแยก ${messagesPerPerson.length} ข้อความ (ตามรายชื่อ) เข้าแชต LINE เรียบร้อยแล้ว`;
 
     if (typeof liff !== "undefined" && liff.isInClient()) {
