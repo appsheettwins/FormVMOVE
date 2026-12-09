@@ -295,16 +295,22 @@ async function submitAll() {
       });
     }
 
+    // 2. ส่งเข้า LINE ทีละ 1 รายชื่อ เพื่อให้ LINE OA ตอบกลับทีละรายชื่อสลับกันไม่สับสน
     let statusMsg = `ส่งแยก ${messagesPerPerson.length} ข้อความ (ตามรายชื่อ) เข้าแชต LINE เรียบร้อยแล้ว`;
 
     if (typeof liff !== "undefined" && liff.isInClient()) {
       try {
-        for (let i = 0; i < messagesPerPerson.length; i += 5) {
-          const chunk = messagesPerPerson.slice(i, i + 5).map(text => ({
-            type: "text",
-            text
-          }));
-          await liff.sendMessages(chunk);
+        for (let i = 0; i < messagesPerPerson.length; i++) {
+          await liff.sendMessages([
+            {
+              type: "text",
+              text: messagesPerPerson[i]
+            }
+          ]);
+          // หน่วงเวลาสั้นๆ 0.5 วินาทีเมื่อมีหลายคน เพื่อให้บอทตอบกลับแทรกใต้ชื่อนั้นได้ทัน
+          if (i < messagesPerPerson.length - 1) {
+            await new Promise(resolve => setTimeout(resolve, 500));
+          }
         }
       } catch (err) {
         console.error(err);
