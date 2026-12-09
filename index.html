@@ -11,9 +11,7 @@
 :root {
   --primary-gradient: linear-gradient(135deg, #4facfe, #00f2fe);
   --primary-color: #00c853;
-  --primary-dark: #00b248;
   --secondary-color: #ff6a00;
-  --neutral-color: #64748b;
   --card-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
   --input-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
   --transition: all 0.3s ease;
@@ -46,10 +44,7 @@ body {
 .card::before {
   content: '';
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 6px;
+  top: 0; left: 0; width: 100%; height: 6px;
   background: linear-gradient(90deg, #ff6a00, #ff2d55, #34c759);
 }
 
@@ -57,23 +52,19 @@ body {
   text-align: center;
   font-size: 22px;
   font-weight: 700;
-  margin-bottom: 16px;
-  padding-bottom: 16px;
+  margin-bottom: 14px;
+  padding-bottom: 14px;
   position: relative;
   background: linear-gradient(90deg, #ff6a00, #ff2d55, #34c759);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-  background-clip: text;
 }
 
 .header-title::after {
   content: '';
   position: absolute;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 60px;
-  height: 4px;
+  bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 60px; height: 4px;
   background: linear-gradient(90deg, #ff6a00, #ff2d55, #34c759);
   border-radius: 2px;
 }
@@ -83,40 +74,23 @@ body {
   color: #d4af37;
   font-size: 15px;
   font-weight: 600;
-  margin-bottom: 12px;
+  margin-bottom: 16px;
   min-height: 20px;
 }
 
-#sessionCounter {
-  display: none;
-  text-align: center;
-  background: #f0fdf4;
-  color: #15803d;
-  border: 1px solid #bbf7d0;
-  border-radius: 999px;
-  padding: 6px 14px;
-  font-size: 13px;
-  font-weight: 600;
-  margin: 0 auto 18px auto;
-  width: fit-content;
-}
-
-.form-group {
-  margin-bottom: 20px;
-}
+.form-group { margin-bottom: 16px; }
 
 .form-group label {
   font-weight: 600;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
   display: block;
   color: #333;
   font-size: 15px;
-  padding-left: 4px;
 }
 
 .form-group input, .form-group select {
   width: 100%;
-  padding: 16px;
+  padding: 14px 16px;
   font-size: 16px;
   border-radius: 14px;
   border: 2px solid #e1e5e9;
@@ -130,51 +104,88 @@ body {
 .form-group input:focus, .form-group select:focus {
   outline: none;
   border-color: #4facfe;
-  background: white;
+  background: #fff;
   box-shadow: var(--input-shadow);
 }
 
-.btn-primary {
-  margin-top: 10px;
+.btn-add {
   width: 100%;
-  padding: 18px;
-  font-size: 18px;
+  padding: 14px;
+  font-size: 16px;
+  border-radius: 14px;
+  border: 2px dashed #0284c7;
+  background: #f0f9ff;
+  color: #0369a1;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.btn-add:disabled {
+  border-color: #cbd5e1;
+  background: #f8fafc;
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+
+.cart-box {
+  margin-top: 18px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 14px;
+  display: none;
+}
+
+.cart-header {
+  font-size: 14px;
+  font-weight: 700;
+  color: #334155;
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.cart-item {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-left: 4px solid #3b82f6;
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.cart-item-info { line-height: 1.5; color: #1e293b; }
+
+.btn-remove {
+  background: #fee2e2;
+  color: #dc2626;
+  border: none;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.btn-primary {
+  margin-top: 16px;
+  width: 100%;
+  padding: 17px;
+  font-size: 17px;
   border-radius: 16px;
   border: none;
   background: var(--primary-color);
   color: #fff;
   font-weight: bold;
   cursor: pointer;
-  transition: var(--transition);
   box-shadow: 0 6px 15px rgba(0, 200, 83, 0.3);
-}
-
-.btn-secondary {
-  margin-top: 12px;
-  width: 100%;
-  padding: 16px;
-  font-size: 16px;
-  border-radius: 16px;
-  border: none;
-  background: var(--secondary-color);
-  color: #fff;
-  font-weight: bold;
-  cursor: pointer;
-  transition: var(--transition);
-}
-
-.btn-outline {
-  margin-top: 10px;
-  width: 100%;
-  padding: 14px;
-  font-size: 15px;
-  border-radius: 16px;
-  border: 2px solid #cbd5e1;
-  background: #fff;
-  color: var(--neutral-color);
-  font-weight: 600;
-  cursor: pointer;
-  transition: var(--transition);
 }
 
 .btn-primary:disabled {
@@ -183,70 +194,59 @@ body {
   box-shadow: none;
 }
 
-#summary {
-  display: none;
-  text-align: center;
+.btn-secondary {
+  margin-top: 16px;
+  width: 100%;
+  padding: 15px;
+  font-size: 16px;
+  border-radius: 16px;
+  border: none;
+  background: var(--secondary-color);
+  color: #fff;
+  font-weight: bold;
+  cursor: pointer;
 }
+
+#summary { display: none; text-align: center; }
 
 .success-container {
   color: var(--primary-color);
   background: rgba(0, 200, 83, 0.08);
   border-radius: 20px;
-  padding: 20px;
-  margin-bottom: 20px;
+  padding: 18px;
+  margin-bottom: 16px;
   border: 1px solid rgba(0, 200, 83, 0.2);
 }
 
-.success-title {
-  font-size: 20px;
-  font-weight: bold;
-  margin-bottom: 4px;
-}
+.success-title { font-size: 19px; font-weight: bold; margin-bottom: 4px; }
+.success-subtitle { font-size: 14px; }
 
-.success-subtitle {
-  font-size: 15px;
-  font-weight: 500;
-  opacity: 0.9;
-}
-
-.summary-box {
-  margin-top: 20px;
-  font-size: 17px;
-  line-height: 1.8;
+.summary-preview {
+  white-space: pre-line;
   text-align: left;
-  background: #fdfdfd;
-  padding: 20px;
-  border-radius: 16px;
-  border: 1px solid #eee;
-  border-left: 6px solid var(--primary-color);
-}
-
-.summary-box div {
-  margin-bottom: 8px;
-}
-
-@media (max-width: 480px) {
-  .card { padding: 20px; }
-  .header-title { font-size: 20px; }
-  .btn-primary { padding: 16px; }
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-left: 5px solid var(--primary-color);
+  border-radius: 14px;
+  padding: 16px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #1e293b;
 }
 </style>
 </head>
 
 <body>
 <div class="card">
-  <div class="header-title">
-    สำรองที่นั่งกิจกรรมธรรมยาตรา
-  </div>
+  <div class="header-title">สำรองที่นั่งกิจกรรมธรรมยาตรา</div>
 
   <div id="formPage">
     <div id="lineNameDisplay"></div>
-    <div id="sessionCounter"></div>
 
     <div id="form">
       <div class="form-group">
         <label for="inputName">👤 ชื่อ-นามสกุล</label>
-        <input id="inputName" placeholder="ระบุชื่อและนามสกุล" oninput="checkForm()" />
+        <input id="inputName" placeholder="ระบุชื่อและนามสกุล" oninput="checkButtons()" />
       </div>
 
       <div class="form-group">
@@ -256,40 +256,49 @@ body {
           placeholder="กรอกเบอร์โทร 10 หลัก"
           inputmode="numeric"
           maxlength="10"
-          oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10); checkForm();"
-          required />
+          oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10); checkButtons();" />
       </div>
 
       <div class="form-group">
         <label for="activity">🚩 กิจกรรม</label>
-        <select id="activity" onchange="updateItems(); checkForm();">
+        <select id="activity" onchange="updateItems(); checkButtons();">
           <option value="">-- เลือกกิจกรรม --</option>
         </select>
       </div>
 
       <div class="form-group">
         <label for="item">🚌 รายการเดินทาง</label>
-        <select id="item" onchange="checkForm()">
+        <select id="item" onchange="checkButtons()">
           <option value="">-- เลือกรายการ --</option>
         </select>
       </div>
 
-      <button id="saveBtn" class="btn-primary" onclick="submitForm()" disabled>
-        🚀 บันทึกข้อมูล
+      <button id="addItemBtn" class="btn-add" onclick="addItemToList()" disabled>
+        ➕ เพิ่มรายการนี้ลงในสรุป
+      </button>
+
+      <!-- รายการสะสมของคนนี้ -->
+      <div id="cartBox" class="cart-box">
+        <div class="cart-header">
+          <span>📋 รายการที่เลือกไว้</span>
+          <span id="cartCount">0 รายการ</span>
+        </div>
+        <div id="cartList"></div>
+      </div>
+
+      <button id="saveBtn" class="btn-primary" onclick="submitAll()" disabled>
+        🚀 บันทึกและส่งสรุปเข้า LINE
       </button>
     </div>
 
     <div id="summary">
       <div class="success-container">
         <div class="success-title">✅ บันทึกข้อมูลสำเร็จ</div>
-        <div class="success-subtitle" id="lineSendStatus">ส่งข้อความยืนยันเข้าแชตเรียบร้อยแล้ว</div>
+        <div class="success-subtitle" id="lineSendStatus">ส่งสรุปรายการเข้าแชตเรียบร้อยแล้ว</div>
       </div>
-      <div id="sumText" class="summary-box"></div>
-      <button class="btn-secondary" onclick="addMoreActivity()" style="margin-top: 22px;">
-        ➕ เพิ่มกิจกรรมเพิ่ม (ใช้ชื่อ-เบอร์เดิม)
-      </button>
-      <button class="btn-outline" onclick="resetAllForm()">
-        🔄 กรอกข้อมูลคนใหม่ (ล้างทั้งหมด)
+      <div id="sumText" class="summary-preview"></div>
+      <button class="btn-secondary" onclick="startNewPerson()">
+        🔄 กรอกข้อมูลคนถัดไป
       </button>
     </div>
   </div>
@@ -298,46 +307,30 @@ body {
 <script>
 const LIFF_ID = "2008940385-hkDtMTsg";
 const GAS_URL = "https://script.google.com/macros/s/AKfycbyygVxywjy4MKAcxTmr7Idu_LPtK_AECsomy4CL_mSzom5XBZdmE8P-xDttAfAhcyxp/exec";
-
-const AUTO_CLOSE_LIFF = false;
 const STORAGE_KEY = "vmove_user_info_v1";
 
 let profile = {};
 let activities = [];
-let submittedCount = 0;
+let selectedList = []; // เก็บรายการกิจกรรมทั้งหมดของคนนี้
 
 function loadSavedUserInfo() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return;
     const saved = JSON.parse(raw);
-    if (saved.inputName) {
-      document.getElementById('inputName').value = saved.inputName;
-    }
-    if (saved.phone) {
-      document.getElementById('phone').value = saved.phone;
-    }
-    checkForm();
-  } catch (e) {
-    console.warn("ไม่สามารถอ่านข้อมูลที่บันทึกในเครื่องได้:", e);
-  }
+    if (saved.inputName) document.getElementById('inputName').value = saved.inputName;
+    if (saved.phone) document.getElementById('phone').value = saved.phone;
+  } catch (e) {}
 }
 
 function saveUserInfoLocally(inputName, phone) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({
-      userId: profile.userId || "guest",
-      inputName: inputName,
-      phone: phone
-    }));
-  } catch (e) {
-    console.warn("ไม่สามารถบันทึกข้อมูลลงเครื่องได้:", e);
-  }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ inputName, phone }));
+  } catch (e) {}
 }
 
 async function init() {
   loadSavedUserInfo();
-
   try {
     await liff.init({ liffId: LIFF_ID });
     if (!liff.isLoggedIn()) {
@@ -345,11 +338,9 @@ async function init() {
       return;
     }
     profile = await liff.getProfile();
-
     if (profile.displayName) {
-      document.getElementById('lineNameDisplay').innerText = "สวัสดีคุณ " + profile.displayName;
+      document.getElementById('lineNameDisplay').innerText = "สวัสดี " + profile.displayName;
     }
-
     loadActivities();
   } catch (error) {
     console.error('LIFF init error:', error);
@@ -365,29 +356,20 @@ async function loadActivities() {
     } else {
       throw new Error();
     }
-
-    const actSet = [...new Set(activities.map(a => a.activity))];
-    const sel = document.getElementById("activity");
-    while (sel.options.length > 1) sel.remove(1);
-
-    actSet.forEach(a => {
-      const o = document.createElement("option");
-      o.value = o.textContent = a;
-      sel.appendChild(o);
-    });
+    renderActivityOptions();
   } catch (error) {
-    console.error('Error loading activities:', error);
     activities = [
-      { activity: "ธรรมยาตราเชียงราย", item: "รถบัสปรับอากาศ", travelTime: "08:00 น." },
-      { activity: "ธรรมยาตราเชียงราย", item: "รถตู้", travelTime: "09:00 น." }
+      { activity: "จุดประทีป", item: "9 ม.ค. คลองบางนางแท่น", travelTime: "13.30 น." },
+      { activity: "ตักบาตรพระ", item: "10 ม.ค. ลานธรรม", travelTime: "06.30 น." }
     ];
-    renderBackupActivities();
+    renderActivityOptions();
   }
 }
 
-function renderBackupActivities() {
+function renderActivityOptions() {
   const sel = document.getElementById("activity");
   const actSet = [...new Set(activities.map(a => a.activity))];
+  while (sel.options.length > 1) sel.remove(1);
   actSet.forEach(a => {
     const o = document.createElement("option");
     o.value = o.textContent = a;
@@ -401,8 +383,7 @@ function updateItems() {
   while (itemSel.options.length > 1) itemSel.remove(1);
   if (!act) return;
 
-  const filteredItems = activities.filter(a => a.activity === act);
-  filteredItems.forEach(a => {
+  activities.filter(a => a.activity === act).forEach(a => {
     const o = document.createElement("option");
     o.value = a.item;
     o.textContent = a.item;
@@ -410,157 +391,186 @@ function updateItems() {
   });
 }
 
-function checkForm() {
+function checkButtons() {
   const inputName = document.getElementById('inputName').value.trim();
   const phone = document.getElementById('phone').value;
   const activity = document.getElementById('activity').value;
   const item = document.getElementById('item').value;
-  const ok = inputName && phone.length === 10 && activity && item;
-  document.getElementById("saveBtn").disabled = !ok;
+
+  const hasValidPerson = inputName && phone.length === 10;
+  const hasCurrentSelection = activity && item;
+
+  // ปุ่มเพิ่มลงรายการ กดได้เมื่อกรอกชื่อ-เบอร์ และเลือกกิจกรรม+รายการแล้ว
+  document.getElementById("addItemBtn").disabled = !(hasValidPerson && hasCurrentSelection);
+
+  // ปุ่มบันทึกใหญ่ กดได้เมื่อมีชื่อ-เบอร์ และ (มีรายการในตะกร้าแล้ว หรือเลือกกิจกรรมปัจจุบันอยู่)
+  document.getElementById("saveBtn").disabled = !(hasValidPerson && (selectedList.length > 0 || hasCurrentSelection));
 }
 
-function buildConfirmMessage({ inputName, phone, activity, item, travelTime }) {
-  const departTime = travelTime && travelTime !== "-" ? travelTime : "13.30 น.";
+function addItemToList() {
+  const activity = document.getElementById('activity').value;
+  const item = document.getElementById('item').value;
+  if (!activity || !item) return;
 
-  return [
-    "✨รายละเอียดร่วมกิจกรรม",
+  const travelTime = activities.find(a => a.activity === activity && a.item === item)?.travelTime || "13.30 น.";
+
+  // ป้องกันการเพิ่มรายการซ้ำอันเดิมเป๊ะ
+  const isDuplicate = selectedList.some(x => x.activity === activity && x.item === item);
+  if (isDuplicate) {
+    alert("รายการนี้ถูกเพิ่มไว้แล้วครับ");
+    return;
+  }
+
+  selectedList.push({ activity, item, travelTime });
+
+  // รีเซ็ตเฉพาะช่องกิจกรรมและรายการ เพื่อให้เลือกเพิ่มต่อทันที
+  document.getElementById('activity').selectedIndex = 0;
+  document.getElementById('item').innerHTML = '<option value="">-- เลือกรายการ --</option>';
+
+  renderCart();
+  checkButtons();
+}
+
+function removeItem(index) {
+  selectedList.splice(index, 1);
+  renderCart();
+  checkButtons();
+}
+
+function renderCart() {
+  const cartBox = document.getElementById('cartBox');
+  const cartList = document.getElementById('cartList');
+  const cartCount = document.getElementById('cartCount');
+
+  if (selectedList.length === 0) {
+    cartBox.style.display = "none";
+    return;
+  }
+
+  cartBox.style.display = "block";
+  cartCount.innerText = `${selectedList.length} รายการ`;
+
+  cartList.innerHTML = selectedList.map((entry, idx) => `
+    <div class="cart-item">
+      <div class="cart-item-info">
+        <div><strong>${idx + 1}. 🎀 ${entry.activity}</strong></div>
+        <div>🎁 ${entry.item} (🚌 ${entry.travelTime})</div>
+      </div>
+      <button type="button" class="btn-remove" onclick="removeItem(${idx})">ลบ</button>
+    </div>
+  `).join("");
+}
+
+function buildGroupedMessage(inputName, phone, items) {
+  const headerLines = [
+    `✨รายละเอียดร่วมกิจกรรม${items.length > 1 ? ` (${items.length} รายการ)` : ""}`,
     `👤 ${inputName}`,
-    `🎀 ${activity}`,
-    `🎁  ${item}`,
     `📱 ${phone}`,
-    `🚌 ออกเดินทางเวลา: ${departTime}`,
+    ""
+  ];
+
+  const itemLines = items.map((entry, idx) => {
+    const prefix = items.length > 1 ? `${idx + 1}. ` : "";
+    const indent = items.length > 1 ? "   " : "";
+    return [
+      `${prefix}🎀 ${entry.activity}`,
+      `${indent}🎁 ${entry.item}`,
+      `${indent}🚌 ออกเดินทางเวลา: ${entry.travelTime}`
+    ].join("\n");
+  });
+
+  const footerLines = [
+    "",
     "⏰ กรุณามาก่อนเวลาออกเดินทางอย่างน้อย 30 นาทีนะคะ",
     "📍 จุดขึ้นรถบัส: วิหารคด 1 เสา B2",
     "",
     "💕 หากติดธุระไม่สะดวกไปร่วมกิจกรรม กรุณาแจ้งยกเลิกล่วงหน้าอย่างน้อย 30 นาทีน้า 💕"
-  ].join("\n");
+  ];
+
+  return [...headerLines, itemLines.join("\n"), ...footerLines].join("\n");
 }
 
-async function sendMessageViaLiff(messageText) {
-  if (typeof liff === "undefined") {
-    return { sent: false, reason: "ไม่พบ LIFF SDK" };
-  }
-
-  if (!liff.isInClient()) {
-    return {
-      sent: false,
-      reason: "บันทึกข้อมูลแล้ว (เปิดจากภายนอกแชต LINE จึงส่งข้อความเข้าแชตอัตโนมัติไม่ได้)"
-    };
-  }
-
-  try {
-    await liff.sendMessages([
-      {
-        type: "text",
-        text: messageText
-      }
-    ]);
-    return {
-      sent: true,
-      reason: "ส่งข้อความยืนยันเข้าแชต LINE เรียบร้อยแล้ว"
-    };
-  } catch (err) {
-    console.error("liff.sendMessages error:", err);
-    return {
-      sent: false,
-      reason: "บันทึกข้อมูลแล้ว แต่ส่งข้อความเข้าแชตไม่สำเร็จ (ตรวจสอบสิทธิ์ chat_message.write)"
-    };
-  }
-}
-
-async function submitForm() {
+async function submitAll() {
   const btn = document.getElementById('saveBtn');
   btn.disabled = true;
-  btn.textContent = "⌛ กำลังส่งข้อมูล...";
+  btn.textContent = "⌛ กำลังบันทึกและส่งสรุป...";
 
   const inputName = document.getElementById('inputName').value.trim();
   const phone = document.getElementById('phone').value.trim();
-  const activity = document.getElementById('activity').value;
-  const item = document.getElementById('item').value;
-  const travelTime = activities.find(a => a.activity === activity && a.item === item)?.travelTime || "-";
 
-  // บันทึกชื่อและเบอร์โทรไว้ในเครื่องของผู้ใช้เองสำหรับใช้งานครั้งถัดไป
+  // หากผู้ใช้เลือกกิจกรรมค้างไว้ใน dropdown โดยยังไม่กดปุ่ม "+ เพิ่มรายการ" ให้รวมเข้าไปด้วยอัตโนมัติ
+  const curActivity = document.getElementById('activity').value;
+  const curItem = document.getElementById('item').value;
+  if (curActivity && curItem) {
+    const isDuplicate = selectedList.some(x => x.activity === curActivity && x.item === curItem);
+    if (!isDuplicate) {
+      const travelTime = activities.find(a => a.activity === curActivity && a.item === curItem)?.travelTime || "13.30 น.";
+      selectedList.push({ activity: curActivity, item: curItem, travelTime });
+    }
+  }
+
   saveUserInfoLocally(inputName, phone);
 
-  const payload = {
-    userId: profile.userId || "guest",
-    displayName: profile.displayName || "guest",
-    inputName: inputName,
-    phone: phone,
-    activity: activity,
-    item: item,
-    travelTime: travelTime
-  };
-
   try {
-    await fetch(GAS_URL, {
-      method: "POST",
-      mode: "no-cors",
-      headers: {
-        "Content-Type": "text/plain",
-      },
-      body: JSON.stringify(payload)
-    });
+    // 1. บันทึกลง Google Sheets ทีละแถว (โครงสร้างชีตเดิมเป๊ะ)
+    for (const entry of selectedList) {
+      const payload = {
+        userId: profile.userId || "guest",
+        displayName: profile.displayName || "guest",
+        inputName: inputName,
+        phone: phone,
+        activity: entry.activity,
+        item: entry.item,
+        travelTime: entry.travelTime
+      };
 
-    const confirmText = buildConfirmMessage({ inputName, phone, activity, item, travelTime });
-    const liffResult = await sendMessageViaLiff(confirmText);
-
-    submittedCount += 1;
-    const counterEl = document.getElementById('sessionCounter');
-    counterEl.style.display = "block";
-    counterEl.innerText = `📋 บันทึกแล้ว ${submittedCount} รายการในรอบนี้`;
-
-    showSuccessUI(inputName, phone, activity, item, travelTime, liffResult.reason);
-
-    if (liffResult.sent && AUTO_CLOSE_LIFF && typeof liff !== "undefined" && liff.isInClient()) {
-      setTimeout(() => {
-        liff.closeWindow();
-      }, 600);
+      await fetch(GAS_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain" },
+        body: JSON.stringify(payload)
+      });
     }
+
+    // 2. สร้างข้อความสรุปรวมเป็น 1 ข้อความเดียว แล้วส่งเข้าแชต LINE
+    const groupedText = buildGroupedMessage(inputName, phone, selectedList);
+    let statusMsg = "ส่งสรุปเข้าแชต LINE เรียบร้อยแล้ว";
+
+    if (typeof liff !== "undefined" && liff.isInClient()) {
+      try {
+        await liff.sendMessages([{ type: "text", text: groupedText }]);
+      } catch (err) {
+        console.error(err);
+        statusMsg = "บันทึกชีตแล้ว แต่ส่งข้อความเข้าแชตไม่สำเร็จ";
+      }
+    } else {
+      statusMsg = "บันทึกชีตแล้ว (เปิดนอกแอป LINE จึงไม่ส่งเข้าแชต)";
+    }
+
+    document.getElementById('form').style.display = "none";
+    document.getElementById('lineNameDisplay').style.display = "none";
+    document.getElementById('summary').style.display = "block";
+    document.getElementById('lineSendStatus').innerText = statusMsg;
+    document.getElementById('sumText').innerText = groupedText;
 
   } catch (error) {
     console.error(error);
-    alert('เกิดข้อผิดพลาดในการเชื่อมต่อ');
+    alert("เกิดข้อผิดพลาดในการเชื่อมต่อ");
   } finally {
     btn.disabled = false;
-    btn.textContent = "🚀 บันทึกข้อมูล";
+    btn.textContent = "🚀 บันทึกและส่งสรุปเข้า LINE";
   }
 }
 
-function showSuccessUI(inputName, phone, activity, item, travelTime, statusMessage) {
-  document.getElementById('form').style.display = "none";
-  document.getElementById('lineNameDisplay').style.display = "none";
-  document.getElementById('summary').style.display = "block";
-  document.getElementById('lineSendStatus').innerText = statusMessage || "บันทึกข้อมูลสำเร็จ";
-  document.getElementById('sumText').innerHTML = `
-    <div><strong>👤 ชื่อ-สกุล:</strong> ${inputName}</div>
-    <div><strong>📞 เบอร์โทร:</strong> ${phone}</div>
-    <div><strong>🚩 กิจกรรม:</strong> ${activity}</div>
-    <div><strong>🚌 รายการ:</strong> ${item}</div>
-    <div><strong>🕒 เวลาเดินทาง:</strong> ${travelTime}</div>
-  `;
-}
-
-// เพิ่มกิจกรรมต่อโดยคงชื่อและเบอร์โทรเดิมไว้
-function addMoreActivity() {
+function startNewPerson() {
+  selectedList = [];
+  renderCart();
   document.getElementById('activity').selectedIndex = 0;
   document.getElementById('item').innerHTML = '<option value="">-- เลือกรายการ --</option>';
   document.getElementById('summary').style.display = 'none';
   document.getElementById('form').style.display = 'block';
   document.getElementById('lineNameDisplay').style.display = 'block';
-  checkForm();
-}
-
-// ล้างข้อมูลทั้งหมดเพื่อกรอกให้คนใหม่
-function resetAllForm() {
-  document.getElementById('inputName').value = '';
-  document.getElementById('phone').value = '';
-  document.getElementById('activity').selectedIndex = 0;
-  document.getElementById('item').innerHTML = '<option value="">-- เลือกรายการ --</option>';
-  document.getElementById('summary').style.display = 'none';
-  document.getElementById('form').style.display = 'block';
-  document.getElementById('lineNameDisplay').style.display = 'block';
-  document.getElementById('saveBtn').disabled = true;
+  checkButtons();
 }
 
 init();
