@@ -6,7 +6,6 @@ let profile = {};
 let activities = [];
 let allEntries = [];
 
-// โหลดชื่อและเบอร์โทรที่เคยกรอกไว้ในเครื่องของผู้ใช้เอง
 function loadSavedUserInfo() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -17,43 +16,71 @@ function loadSavedUserInfo() {
   } catch (e) {}
 }
 
-// บันทึกชื่อและเบอร์โทรล่าสุดเก็บไว้ในเครื่องของผู้ใช้เอง
 function saveUserInfoLocally(inputName, phone) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ inputName, phone }));
   } catch (e) {}
 }
 
-// เริ่มต้นระบบ LIFF และโหลดรายการกิจกรรมจาก Google Sheets
+function setLineStatusText(msg, isError = false) {
+  const el = document.getElementById('lineNameDisplay');
+  if (!el) return;
+  el.style.color = isError ? "#dc2626" : "#d4af37";
+  el.innerText = msg;
+}
+
 async function init() {
   loadSavedUserInfo();
+  loadActivities();
+
+  if (typeof liff === "undefined") {
+    setLineStatusText("⚠️ ไม่พบ LIFF SDK (กรุณาเปิดผ่านแอป LINE)", true);
+    return;
+  }
+
   try {
     await liff.init({ liffId: LIFF_ID });
+
     if (!liff.isLoggedIn()) {
-      liff.login();
+      liff.login({ redirectUri: window.location.href });
       return;
     }
+
     profile = await liff.getProfile();
-    if (profile.displayName) {
-      document.getElementById('lineNameDisplay').innerText = "สวัสดี " + profile.displayName;
+    if (profile && profile.displayName) {
+      setLineStatusText("สวัสดี " + profile.displayName, false);
+    } else {
+      setLineStatusText("เชื่อมต่อ LINE แล้ว (ไม่พบชื่อโปรไฟล์)", false);
     }
-    loadActivities();
   } catch (error) {
-    console.error('LIFF init error:', error);
-    loadActivities();
+    console.error("LIFF init/getProfile error:", error);
+    const errMsg = error && error.message ? error.message : String(error);
+    setLineStatusText("⚠️ ดึงข้อมูล LINE ไม่ได้: " + errMsg, true);
   }
 }
 
 async function loadActivities() {
   try {
-    const res = await fetch(GAS_URL + "?mode=activity");
-    if (res.ok) {
-      activities = await res.json();
-    } else {
-      throw new Error();
+    const res = await fetch(GAS_URL + "?mode=activity", { cache: "no-store" });
+    if (!res.ok) {
+      throw new Error("HTTP " + res.status);
     }
+    const rawJson = await res.json();
+    const list = Array.isArray(rawJson) ? rawJson : (Array.isArray(rawJson.data) ? rawJson.data : []);
+
+    if (list.length > 0) {
+      activities = list.map(row => ({
+        activity: String(row.activity || "").trim(),
+        item: String(row.item || "").trim(),
+        travelTime: String(row.travelTime || "13.30 น.").trim()
+      })).filter(r => r.activity && r.item);
+    } else {
+      throw new Error("ไม่มีข้อมูลกิจกรรมในชีต");
+    }
+
     renderActivityOptions();
   } catch (error) {
+    console.error("Error loading activities:", error);
     activities = [
       { activity: "จุดประทีป", item: "9 ม.ค. คลองบางนางแท่น", travelTime: "13.30 น." },
       { activity: "ตักบาตรพระ", item: "10 ม.ค. ลานธรรม", travelTime: "06.30 น." }
@@ -100,7 +127,6 @@ function checkButtons() {
   document.getElementById("saveBtn").disabled = !(allEntries.length > 0 || (hasValidPerson && hasCurrentSelection));
 }
 
-// ล้างช่องชื่อและเบอร์โทรเพื่อกรอกคนถัดไป (รายการที่เพิ่มไว้แล้วของคนก่อนหน้ายังคงอยู่)
 function clearPersonInputs() {
   document.getElementById('inputName').value = '';
   document.getElementById('phone').value = '';
@@ -110,7 +136,6 @@ function clearPersonInputs() {
   checkButtons();
 }
 
-// เพิ่มรายการลงตะกร้าสะสม
 function addItemToList() {
   const inputName = document.getElementById('inputName').value.trim();
   const phone = document.getElementById('phone').value.trim();
@@ -131,9 +156,7 @@ function addItemToList() {
   allEntries.push({ inputName, phone, activity, item, travelTime });
   saveUserInfoLocally(inputName, phone);
 
-  // คงชื่อ เบอร์โทร และกิจกรรมเดิมไว้ เพื่อให้เลือกรายการเดินทางเพิ่มต่อได้ทันที
   document.getElementById('item').selectedIndex = 0;
-
   renderCart();
   checkButtons();
 }
@@ -144,7 +167,6 @@ function removeEntry(index) {
   checkButtons();
 }
 
-// จัดกลุ่มข้อมูลตามรายชื่อ + เบอร์โทร
 function groupEntriesByPerson(entries) {
   const map = new Map();
   entries.forEach((entry, idx) => {
@@ -190,8 +212,6 @@ function renderCart() {
   `).join("");
 }
 
-// สร้างข้อความสำหรับส่งเข้าแชต LINE (แยกตามรายชื่อ และรวมกิจกรรมเดียวกันให้แสดงเวลาออกเดินทางครั้งเดียว)
-// หมายเหตุ: ตัดข้อความแจ้งเตือน 30 นาทีออก เพื่อให้ฝั่ง LINE OA Webhook ตอบกลับอัตโนมัติแทน
 function buildPersonMessage(person) {
   const totalItems = person.items.length;
 
@@ -226,16 +246,12 @@ function buildPersonMessage(person) {
       `${prefix}🎀 ${group.activity}`,
       ...subItemLines,
       `${indent}🚌 ออกเดินทางเวลา: ${group.travelTime}`
-    ].join("
-");
+    ].join("\n");
   });
 
-  return [...headerLines, activityLines.join("
-")].join("
-");
+  return [...headerLines, activityLines.join("\n")].join("\n");
 }
 
-// บันทึกลง Google Sheets และส่งข้อความแยกตามรายชื่อเข้าแชต LINE
 async function submitAll() {
   const btn = document.getElementById('saveBtn');
   btn.disabled = true;
@@ -260,7 +276,6 @@ async function submitAll() {
   const messagesPerPerson = groupedPeople.map(person => buildPersonMessage(person));
 
   try {
-    // 1. บันทึกลง Google Sheets ทีละรายการ
     for (const entry of allEntries) {
       const payload = {
         userId: profile.userId || "guest",
@@ -280,7 +295,6 @@ async function submitAll() {
       });
     }
 
-    // 2. ส่งเข้า LINE แยก 1 ข้อความ ต่อ 1 รายชื่อ (ชุดละไม่เกิน 5 ข้อความตามข้อกำหนดของ LINE)
     let statusMsg = `ส่งแยก ${messagesPerPerson.length} ข้อความ (ตามรายชื่อ) เข้าแชต LINE เรียบร้อยแล้ว`;
 
     if (typeof liff !== "undefined" && liff.isInClient()) {
