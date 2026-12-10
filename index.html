@@ -25,8 +25,9 @@ body {
   padding: 12px;
   min-height: 100vh;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
+  box-sizing: border-box;
 }
 
 .card {
@@ -51,8 +52,8 @@ body {
 
 .header-title {
   text-align: center;
-  font-size: 22px;
-  font-weight: 700;
+  font-size: 14.5px;
+  font-weight: 600;
   margin-bottom: 10px;
   padding-bottom: 12px;
   position: relative;
@@ -298,6 +299,96 @@ body {
   white-space: nowrap;
 }
 
+.popup-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 9999;
+}
+
+.popup-overlay.show {
+  display: flex;
+  animation: popupFade 0.2s ease;
+}
+
+.popup-box {
+  background: #fff;
+  border-radius: 24px;
+  padding: 28px 22px 22px;
+  width: 100%;
+  max-width: 320px;
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+  animation: popupPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.popup-icon {
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 34px;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, #34d399, #00c853);
+  box-shadow: 0 8px 20px rgba(0, 200, 83, 0.35);
+}
+
+.popup-icon.error {
+  background: linear-gradient(135deg, #f87171, #ef4444);
+  box-shadow: 0 8px 20px rgba(239, 68, 68, 0.35);
+}
+
+.popup-title {
+  font-size: 19px;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 6px;
+}
+
+.popup-message {
+  font-size: 14.5px;
+  color: #64748b;
+  line-height: 1.55;
+  margin-bottom: 18px;
+  white-space: pre-line;
+  word-break: break-word;
+}
+
+.popup-btn {
+  width: 100%;
+  padding: 13px;
+  border: none;
+  border-radius: 14px;
+  background: var(--primary-color);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: 0 6px 15px rgba(0, 200, 83, 0.3);
+}
+
+.popup-btn.error {
+  background: var(--danger-color);
+  box-shadow: 0 6px 15px rgba(239, 68, 68, 0.3);
+}
+
+@keyframes popupFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes popupPop {
+  from { transform: scale(0.8); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
 .booking-list {
   display: flex;
   flex-direction: column;
@@ -478,16 +569,24 @@ body {
     <div class="search-bar">
       <input type="tel"
         id="searchCancelPhone"
-        placeholder="ค้นหาด้วยเบอร์โทร (ว่างไว้ = รายการของฉัน)"
+        placeholder="ค้นหาด้วยเบอร์โทร"
         inputmode="numeric"
         maxlength="10"
-        oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10);" />
-      <button type="button" class="btn-search" onclick="loadMyBookings()">🔍 ค้นหา</button>
+        oninput="onSearchPhoneInput(this)" />
     </div>
 
     <div id="bookingListContainer" class="booking-list">
       <div class="empty-state">กำลังโหลดรายการของคุณ...</div>
     </div>
+  </div>
+</div>
+
+<div id="popupOverlay" class="popup-overlay">
+  <div class="popup-box">
+    <div id="popupIcon" class="popup-icon">✓</div>
+    <div id="popupTitle" class="popup-title"></div>
+    <div id="popupMessage" class="popup-message"></div>
+    <button type="button" id="popupBtn" class="popup-btn" onclick="closePopup()">ตกลง</button>
   </div>
 </div>
 
@@ -500,6 +599,36 @@ let profile = {};
 let activities = [];
 let allEntries = [];
 let loadedBookings = [];
+let bookingRequestSeq = 0;
+let popupCloseCb = null;
+
+function showPopup({ type = "success", title = "", message = "", onClose = null } = {}) {
+  const isError = type === "error";
+  const icon = document.getElementById("popupIcon");
+  const btn = document.getElementById("popupBtn");
+  icon.textContent = isError ? "!" : "✓";
+  icon.classList.toggle("error", isError);
+  btn.classList.toggle("error", isError);
+  document.getElementById("popupTitle").textContent = title;
+  document.getElementById("popupMessage").textContent = message;
+  popupCloseCb = onClose;
+  document.getElementById("popupOverlay").classList.add("show");
+}
+
+function closePopup() {
+  document.getElementById("popupOverlay").classList.remove("show");
+  const cb = popupCloseCb;
+  popupCloseCb = null;
+  if (typeof cb === "function") cb();
+}
+
+// ค้นหาอัตโนมัติ: ครบ 10 หลัก หรือเมื่อล้างช่อง (กลับไปใช้ LINE userId)
+function onSearchPhoneInput(el) {
+  el.value = el.value.replace(/[^0-9]/g, '').slice(0, 10);
+  if (el.value.length === 10 || el.value.length === 0) {
+    loadMyBookings();
+  }
+}
 
 function loadSavedUserInfo() {
   try {
@@ -644,11 +773,18 @@ async function init() {
     const liffState = params.get("liff.state") || "";
     if (params.get("mode") === "cancel" || liffState.indexOf("mode=cancel") >= 0) {
       switchTab("cancel");
+    } else if (isCancelTabOpen()) {
+      loadMyBookings();
     }
   } catch (error) {
     console.error("LIFF init/getProfile error:", error);
     setLineStatusText("⚠️ ดึงข้อมูล LINE ไม่ได้: " + formatLiffError(error), true);
+    if (isCancelTabOpen()) loadMyBookings();
   }
+}
+
+function isCancelTabOpen() {
+  return document.getElementById("cancelSection").style.display !== "none";
 }
 
 function switchTab(tab) {
@@ -957,15 +1093,17 @@ async function loadMyBookings() {
   const userIdQuery = phoneQuery ? "" : (profile.userId || "");
 
   if (!phoneQuery && !userIdQuery) {
-    container.innerHTML = `<div class="empty-state">ดึง userId จาก LINE ไม่ได้ กรุณากรอกเบอร์โทรศัพท์ 10 หลักเพื่อค้นหารายการจอง</div>`;
+    container.innerHTML = `<div class="empty-state">กรอกเบอร์โทรศัพท์ 10 หลักเพื่อค้นหารายการ</div>`;
     return;
   }
 
   container.innerHTML = `<div class="empty-state">⏳ กำลังค้นหารายการจอง...</div>`;
 
+  const seq = ++bookingRequestSeq;
   try {
     const query = `mode=mybookings&userId=${encodeURIComponent(userIdQuery)}&phone=${encodeURIComponent(phoneQuery)}`;
     const data = await requestGasGet(query);
+    if (seq !== bookingRequestSeq) return;
     loadedBookings = Array.isArray(data) ? data : (data && Array.isArray(data.items) ? data.items : []);
 
     if (loadedBookings.length === 0) {
@@ -986,12 +1124,10 @@ async function loadMyBookings() {
       <div class="booking-card" id="bookingCard_${idx}">
         <div class="booking-card-header">
           <span>👤 ${b.inputName}</span>
-          <span class="status-badge">${b.status || "ยืนยันแล้ว"}</span>
         </div>
         <div>📱 เบอร์โทร: ${b.phone}</div>
         <div>🎀 กิจกรรม: <strong>${b.activity}</strong></div>
         <div>🎁 รายการ: ${b.item}</div>
-        <div>🚌 เวลาออกเดินทาง: ${b.travelTime || "-"}</div>
         <button type="button" class="btn-cancel-item" onclick="cancelBookingItem(${idx}, this)">
           ❌ ยกเลิกรายการนี้
         </button>
@@ -1047,11 +1183,19 @@ async function cancelBookingItem(index, btnEl) {
       }
     }
 
-    alert("ยกเลิกรายการเรียบร้อยแล้วครับ");
+    showPopup({
+      type: "success",
+      title: "ยกเลิกรายการสำเร็จ",
+      message: `${item.inputName}\n${item.activity} — ${item.item}`
+    });
     loadMyBookings();
   } catch (err) {
     console.error("Cancel error:", err);
-    alert("เกิดข้อผิดพลาดในการยกเลิก กรุณาลองใหม่");
+    showPopup({
+      type: "error",
+      title: "ยกเลิกไม่สำเร็จ",
+      message: "เกิดข้อผิดพลาดในการยกเลิก กรุณาลองใหม่อีกครั้ง"
+    });
     btnEl.disabled = false;
     btnEl.innerText = "❌ ยกเลิกรายการนี้";
   }
