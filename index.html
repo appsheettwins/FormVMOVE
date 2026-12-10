@@ -966,10 +966,19 @@ async function loadMyBookings() {
   try {
     const query = `mode=mybookings&userId=${encodeURIComponent(userIdQuery)}&phone=${encodeURIComponent(phoneQuery)}`;
     const data = await requestGasGet(query);
-    loadedBookings = Array.isArray(data) ? data : (data && data.items ? data.items : []);
+    loadedBookings = Array.isArray(data) ? data : (data && Array.isArray(data.items) ? data.items : []);
 
     if (loadedBookings.length === 0) {
-      container.innerHTML = `<div class="empty-state">ไม่พบรายการที่สำรองไว้ (หรือถูกยกเลิกทั้งหมดแล้ว)</div>`;
+      const matched = Number(data && data.matched) || 0;
+      let msg;
+      if (matched > 0) {
+        msg = `พบรายการ ${matched} รายการ แต่ยกเลิกไม่ได้ (ส่งข้อความแล้ว ${data.hiddenSent || 0} / ยกเลิกแล้ว ${data.hiddenCancelled || 0})`;
+      } else if (!phoneQuery) {
+        msg = `ไม่พบรายการที่ตรงกับ LINE นี้ (userId ${String(userIdQuery).slice(0, 8)}…) ลองค้นหาด้วยเบอร์โทรแทน`;
+      } else {
+        msg = "ไม่พบรายการที่ตรงกับเบอร์โทรนี้";
+      }
+      container.innerHTML = `<div class="empty-state">${msg}</div>`;
       return;
     }
 
