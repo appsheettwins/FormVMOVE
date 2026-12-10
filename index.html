@@ -286,6 +286,17 @@ body {
   font-family: inherit;
 }
 
+.search-bar select {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 14px;
+  font-size: 15px;
+  border-radius: 12px;
+  border: 2px solid #e1e5e9;
+  background: #f8f9fa;
+  font-family: inherit;
+}
+
 .btn-search {
   padding: 12px 16px;
   border-radius: 12px;
@@ -476,6 +487,11 @@ body {
 
   <div id="cancelSection" style="display: none;">
     <div class="search-bar">
+      <select id="userIdSelect" onchange="onUserIdChange()">
+        <option value="">-- เลือก userId --</option>
+      </select>
+    </div>
+    <div class="search-bar">
       <input type="tel"
         id="searchCancelPhone"
         placeholder="ค้นหาด้วยเบอร์โทร (ว่างไว้ = รายการของฉัน)"
@@ -659,7 +675,7 @@ function switchTab(tab) {
   document.getElementById("cancelSection").style.display = isBook ? "none" : "block";
 
   if (!isBook) {
-    loadMyBookings();
+    loadUserIdOptions().then(loadMyBookings);
   }
 }
 
@@ -949,13 +965,53 @@ function startNewSession() {
   checkButtons();
 }
 
+async function loadUserIdOptions() {
+  const selectEl = document.getElementById("userIdSelect");
+  if (!selectEl) return;
+  const previous = selectEl.value;
+
+  try {
+    const data = await requestGasGet("mode=bookingusers");
+    const list = Array.isArray(data) ? data : (data && data.items ? data.items : []);
+
+    selectEl.innerHTML = "";
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = list.length ? "-- เลือก userId --" : "-- ไม่มี userId ที่ยกเลิกได้ --";
+    selectEl.appendChild(placeholder);
+
+    list.forEach((u) => {
+      const opt = document.createElement("option");
+      opt.value = u.userId;
+      const name = u.displayName || u.inputName || "(ไม่มีชื่อ)";
+      opt.textContent = `${name} • ${u.userId.slice(0, 8)}… (${u.count} รายการ)`;
+      selectEl.appendChild(opt);
+    });
+
+    // เลือกค่าเดิม หรือ userId ของตัวเองให้อัตโนมัติ ถ้ามีอยู่ในรายการ
+    const wanted = [previous, profile.userId].find(
+      (id) => id && list.some((u) => u.userId === id)
+    );
+    if (wanted) selectEl.value = wanted;
+  } catch (err) {
+    console.error("Load userId options error:", err);
+  }
+}
+
+function onUserIdChange() {
+  document.getElementById("searchCancelPhone").value = "";
+  loadMyBookings();
+}
+
 async function loadMyBookings() {
   const container = document.getElementById("bookingListContainer");
   const phoneQuery = document.getElementById("searchCancelPhone").value.trim();
-  const userIdQuery = profile.userId || "";
+  const selectEl = document.getElementById("userIdSelect");
+  // ถ้ากรอกเบอร์โทร ให้ค้นด้วยเบอร์โทรเป็นหลัก ไม่งั้นใช้ userId ที่เลือก
+  const userIdQuery = phoneQuery ? "" : ((selectEl && selectEl.value) || "");
 
   if (!phoneQuery && !userIdQuery) {
-    container.innerHTML = `<div class="empty-state">กรุณากรอกเบอร์โทรศัพท์ 10 หลักเพื่อค้นหารายการจอง</div>`;
+    container.innerHTML = `<div class="empty-state">กรุณาเลือก userId หรือกรอกเบอร์โทรศัพท์ 10 หลักเพื่อค้นหารายการจอง</div>`;
     return;
   }
 
@@ -1010,7 +1066,7 @@ async function cancelBookingItem(index, btnEl) {
       body: JSON.stringify({
         action: "cancelBooking",
         row: item.row,
-        userId: profile.userId || item.userId || "",
+        userId: item.userId || profile.userId || "",
         displayName: profile.displayName || "",
         inputName: item.inputName,
         phone: item.phone,
