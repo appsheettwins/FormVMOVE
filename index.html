@@ -12,6 +12,7 @@
   --primary-gradient: linear-gradient(135deg, #4facfe, #00f2fe);
   --primary-color: #00c853;
   --secondary-color: #ff6a00;
+  --danger-color: #ef4444;
   --card-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
   --input-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
   --transition: all 0.3s ease;
@@ -52,8 +53,8 @@ body {
   text-align: center;
   font-size: 22px;
   font-weight: 700;
-  margin-bottom: 14px;
-  padding-bottom: 14px;
+  margin-bottom: 10px;
+  padding-bottom: 12px;
   position: relative;
   background: linear-gradient(90deg, #ff6a00, #ff2d55, #34c759);
   -webkit-background-clip: text;
@@ -72,10 +73,44 @@ body {
 #lineNameDisplay {
   text-align: center;
   color: #d4af37;
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 600;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
   min-height: 20px;
+}
+
+/* แถบสลับโหมด จอง / ตรวจสอบ-ยกเลิก */
+.nav-tabs {
+  display: flex;
+  background: #f1f5f9;
+  border-radius: 14px;
+  padding: 4px;
+  margin-bottom: 18px;
+  gap: 4px;
+}
+
+.nav-tab {
+  flex: 1;
+  padding: 11px 8px;
+  border: none;
+  border-radius: 11px;
+  background: transparent;
+  color: #64748b;
+  font-size: 14.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transition);
+  font-family: inherit;
+}
+
+.nav-tab.active {
+  background: #fff;
+  color: #0f172a;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.nav-tab.active.tab-cancel-style {
+  color: #dc2626;
 }
 
 .form-group { margin-bottom: 16px; }
@@ -235,6 +270,102 @@ body {
   cursor: pointer;
 }
 
+/* ส่วนหน้าตรวจสอบ / ยกเลิกรายการ */
+.search-bar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.search-bar input {
+  flex: 1;
+  padding: 12px 14px;
+  font-size: 15px;
+  border-radius: 12px;
+  border: 2px solid #e1e5e9;
+  background: #f8f9fa;
+  font-family: inherit;
+}
+
+.btn-search {
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: none;
+  background: #0284c7;
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.booking-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+.booking-card {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-left: 5px solid #0ea5e9;
+  border-radius: 14px;
+  padding: 14px;
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #1e293b;
+}
+
+.booking-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 4px;
+}
+
+.status-badge {
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #dcfce7;
+  color: #15803d;
+  font-weight: 700;
+}
+
+.btn-cancel-item {
+  margin-top: 10px;
+  width: 100%;
+  padding: 11px;
+  border-radius: 10px;
+  border: none;
+  background: var(--danger-color);
+  color: #fff;
+  font-size: 14.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.btn-cancel-item:disabled {
+  background: #cbd5e1;
+  cursor: not-allowed;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 28px 14px;
+  color: #64748b;
+  font-size: 14.5px;
+  background: #f8fafc;
+  border-radius: 14px;
+  border: 1px dashed #cbd5e1;
+}
+
 #summary { display: none; text-align: center; }
 
 .success-container {
@@ -268,10 +399,20 @@ body {
 <body>
 <div class="card">
   <div class="header-title">สำรองที่นั่งกิจกรรมธรรมยาตรา</div>
+  <div id="lineNameDisplay"></div>
 
-  <div id="formPage">
-    <div id="lineNameDisplay"></div>
+  <!-- แถบสลับโหมด -->
+  <div class="nav-tabs">
+    <button type="button" id="tabBook" class="nav-tab active" onclick="switchTab('book')">
+      📝 สำรองที่นั่ง
+    </button>
+    <button type="button" id="tabCancel" class="nav-tab tab-cancel-style" onclick="switchTab('cancel')">
+      ❌ ตรวจสอบ / ยกเลิก
+    </button>
+  </div>
 
+  <!-- หน้า 1: ฟอร์มสำรองที่นั่ง -->
+  <div id="bookSection">
     <div id="form">
       <div class="form-group">
         <label for="inputName">👤 ชื่อ-นามสกุล</label>
@@ -311,7 +452,6 @@ body {
         </button>
       </div>
 
-      <!-- แสดงรายการแยกตามรายชื่อ -->
       <div id="cartBox" class="cart-box">
         <div class="cart-header">
           <span>📋 สรุปรายชื่อและกิจกรรม</span>
@@ -336,9 +476,25 @@ body {
       </button>
     </div>
   </div>
+
+  <!-- หน้า 2: ตรวจสอบและยกเลิกรายการ -->
+  <div id="cancelSection" style="display: none;">
+    <div class="search-bar">
+      <input type="tel"
+        id="searchCancelPhone"
+        placeholder="ค้นหาด้วยเบอร์โทร (ว่างไว้ = รายการของฉัน)"
+        inputmode="numeric"
+        maxlength="10"
+        oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10);" />
+      <button type="button" class="btn-search" onclick="loadMyBookings()">🔍 ค้นหา</button>
+    </div>
+
+    <div id="bookingListContainer" class="booking-list">
+      <div class="empty-state">กำลังโหลดรายการของคุณ...</div>
+    </div>
+  </div>
 </div>
 
-<!-- เรียกใช้งานไฟล์ script แยกต่างหาก -->
 <script src="app.js"></script>
 </body>
 </html>
