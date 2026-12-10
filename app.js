@@ -5,6 +5,7 @@ const STORAGE_KEY = "vmove_user_info_v1";
 let profile = {};
 let activities = [];
 let allEntries = [];
+let loadedBookings = [];
 
 function loadSavedUserInfo() {
   try {
@@ -49,8 +50,12 @@ async function init() {
     profile = await liff.getProfile();
     if (profile && profile.displayName) {
       setLineStatusText("สวัสดี " + profile.displayName, false);
-    } else {
-      setLineStatusText("เชื่อมต่อ LINE แล้ว (ไม่พบชื่อโปรไฟล์)", false);
+    }
+
+    // รองรับเปิดลิงก์ตรงเข้าหน้ายกเลิก (?mode=cancel)
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("mode") === "cancel") {
+      switchTab("cancel");
     }
   } catch (error) {
     console.error("LIFF init/getProfile error:", error);
@@ -59,12 +64,23 @@ async function init() {
   }
 }
 
+// สลับแท็บระหว่าง สำรองที่นั่ง และ ตรวจสอบ/ยกเลิก
+function switchTab(tab) {
+  const isBook = tab === "book";
+  document.getElementById("tabBook").classList.toggle("active", isBook);
+  document.getElementById("tabCancel").classList.toggle("active", !isBook);
+  document.getElementById("bookSection").style.display = isBook ? "block" : "none";
+  document.getElementById("cancelSection").style.display = isBook ? "none" : "block";
+
+  if (!isBook) {
+    loadMyBookings();
+  }
+}
+
 async function loadActivities() {
   try {
     const res = await fetch(GAS_URL + "?mode=activity", { cache: "no-store" });
-    if (!res.ok) {
-      throw new Error("HTTP " + res.status);
-    }
+    if (!res.ok) throw new Error("HTTP " + res.status);
     const rawJson = await res.json();
     const list = Array.isArray(rawJson) ? rawJson : (Array.isArray(rawJson.data) ? rawJson.data : []);
 
@@ -246,10 +262,13 @@ function buildPersonMessage(person) {
       `${prefix}🎀 ${group.activity}`,
       ...subItemLines,
       `${indent}🚌 ออกเดินทางเวลา: ${group.travelTime}`
-    ].join("\n");
+    ].join("
+");
   });
 
-  return [...headerLines, activityLines.join("\n")].join("\n");
+  return [...headerLines, activityLines.join("
+")].join("
+");
 }
 
 async function submitAll() {
@@ -295,7 +314,7 @@ async function submitAll() {
       });
     }
 
-    // 2. ส่งเข้า LINE ทีละ 1 รายชื่อ เพื่อให้ LINE OA ตอบกลับทีละรายชื่อสลับกันไม่สับสน
+    // ส่งเข้า LINE ทีละ 1 รายชื่อ เพื่อให้ LINE OA ตอบกลับสลับทีละคน
     let statusMsg = `ส่งแยก ${messagesPerPerson.length} ข้อความ (ตามรายชื่อ) เข้าแชต LINE เรียบร้อยแล้ว`;
 
     if (typeof liff !== "undefined" && liff.isInClient()) {
@@ -307,7 +326,6 @@ async function submitAll() {
               text: messagesPerPerson[i]
             }
           ]);
-          // หน่วงเวลาสั้นๆ 0.5 วินาทีเมื่อมีหลายคน เพื่อให้บอทตอบกลับแทรกใต้ชื่อนั้นได้ทัน
           if (i < messagesPerPerson.length - 1) {
             await new Promise(resolve => setTimeout(resolve, 500));
           }
@@ -321,7 +339,6 @@ async function submitAll() {
     }
 
     document.getElementById('form').style.display = "none";
-    document.getElementById('lineNameDisplay').style.display = "none";
     document.getElementById('summary').style.display = "block";
     document.getElementById('lineSendStatus').innerText = statusMsg;
     document.getElementById('sumText').innerHTML = messagesPerPerson
@@ -344,8 +361,115 @@ function startNewSession() {
   document.getElementById('item').innerHTML = '<option value="">-- เลือกรายการ --</option>';
   document.getElementById('summary').style.display = 'none';
   document.getElementById('form').style.display = 'block';
-  document.getElementById('lineNameDisplay').style.display = 'block';
   checkButtons();
+}
+
+// =========================================================================
+// ส่วนที่ 2: ระบบตรวจสอบและยกเลิกรายการ
+// =========================================================================
+async function loadMyBookings() {
+  const container = document.getElementById("bookingListContainer");
+  const phoneQuery = document.getElementById("searchCancelPhone").value.trim();
+  const userIdQuery = profile.userId || "";
+
+  if (!phoneQuery && !userIdQuery) {
+    container.innerHTML = `<div class="empty-state">กรุณากรอกเบอร์โทรศัพท์ 10 หลักเพื่อค้นหารายการจอง</div>`;
+    return;
+  }
+
+  container.innerHTML = `<div class="empty-state">⏳ กำลังค้นหารายการจอง...</div>`;
+
+  try {
+    const url = `${GAS_URL}?mode=mybookings&userId=${encodeURIComponent(userIdQuery)}&phone=${encodeURIComponent(phoneQuery)}`;
+    const res = await fetch(url, { cache: "no-store" });
+    const data = await res.json();
+    loadedBookings = Array.isArray(data) ? data : (data.items || []);
+
+    if (loadedBookings.length === 0) {
+      container.innerHTML = `<div class="empty-state">ไม่พบรายการที่สำรองไว้ (หรือถูกยกเลิกทั้งหมดแล้ว)</div>`;
+      return;
+    }
+
+    container.innerHTML = loadedBookings.map((b, idx) => `
+      <div class="booking-card" id="bookingCard_${idx}">
+        <div class="booking-card-header">
+          <span>👤 ${b.inputName}</span>
+          <span class="status-badge">${b.status || "ยืนยันแล้ว"}</span>
+        </div>
+        <div>📱 เบอร์โทร: ${b.phone}</div>
+        <div>🎀 กิจกรรม: <strong>${b.activity}</strong></div>
+        <div>🎁 รายการ: ${b.item}</div>
+        <div>🚌 เวลาออกเดินทาง: ${b.travelTime || "-"}</div>
+        <button type="button" class="btn-cancel-item" onclick="cancelBookingItem(${idx}, this)">
+          ❌ ยกเลิกรายการนี้
+        </button>
+      </div>
+    `).join("");
+  } catch (err) {
+    console.error("Load bookings error:", err);
+    container.innerHTML = `<div class="empty-state">⚠️ โหลดข้อมูลไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>`;
+  }
+}
+
+async function cancelBookingItem(index, btnEl) {
+  const item = loadedBookings[index];
+  if (!item) return;
+
+  const ok = confirm(`ยืนยันการยกเลิกรายการนี้ใช่หรือไม่?
+
+👤 ${item.inputName}
+🎀 ${item.activity}
+🎁 ${item.item}`);
+  if (!ok) return;
+
+  btnEl.disabled = true;
+  btnEl.innerText = "⏳ กำลังยกเลิกรายการ...";
+
+  try {
+    // 1. อัปเดตสถานะใน Google Sheets เป็น "ยกเลิกแล้ว"
+    await fetch(GAS_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain" },
+      body: JSON.stringify({
+        action: "cancelBooking",
+        row: item.row,
+        userId: profile.userId || item.userId || "",
+        displayName: profile.displayName || "",
+        inputName: item.inputName,
+        phone: item.phone,
+        activity: item.activity,
+        item: item.item,
+        travelTime: item.travelTime
+      })
+    });
+
+    // 2. ส่งข้อความแจ้งยกเลิกเข้าแชต LINE (ไม่เสียโควต้า และให้ AutoReply ตอบรับกลับ)
+    const cancelMsg = [
+      "❌แจ้งยกเลิกร่วมกิจกรรม",
+      `👤 ${item.inputName}`,
+      `📱 ${item.phone}`,
+      `🎀 ${item.activity}`,
+      `🎁 ${item.item}`
+    ].join("
+");
+
+    if (typeof liff !== "undefined" && liff.isInClient()) {
+      try {
+        await liff.sendMessages([{ type: "text", text: cancelMsg }]);
+      } catch (e) {
+        console.error("Send cancel message error:", e);
+      }
+    }
+
+    alert("ยกเลิกรายการเรียบร้อยแล้วครับ");
+    loadMyBookings();
+  } catch (err) {
+    console.error("Cancel error:", err);
+    alert("เกิดข้อผิดพลาดในการยกเลิก กรุณาลองใหม่");
+    btnEl.disabled = false;
+    btnEl.innerText = "❌ ยกเลิกรายการนี้";
+  }
 }
 
 init();
