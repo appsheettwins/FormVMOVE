@@ -383,6 +383,40 @@ body {
   box-shadow: 0 6px 15px rgba(239, 68, 68, 0.3);
 }
 
+.popup-icon.warn {
+  background: linear-gradient(135deg, #fbbf24, #f97316);
+  box-shadow: 0 8px 20px rgba(249, 115, 22, 0.35);
+}
+
+.popup-detail {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-left: 4px solid #ef4444;
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 18px;
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #1e293b;
+  word-break: break-word;
+}
+
+.popup-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.popup-actions .popup-btn {
+  flex: 1;
+}
+
+.popup-btn.ghost {
+  background: #f1f5f9;
+  color: #475569;
+  box-shadow: none;
+}
+
 @keyframes popupFade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes popupPop {
   from { transform: scale(0.8); opacity: 0; }
@@ -590,6 +624,19 @@ body {
   </div>
 </div>
 
+<div id="confirmOverlay" class="popup-overlay">
+  <div class="popup-box">
+    <div class="popup-icon warn">?</div>
+    <div class="popup-title">ยืนยันการยกเลิก</div>
+    <div class="popup-message" style="margin-bottom:12px;">คุณต้องการยกเลิกรายการนี้ใช่หรือไม่</div>
+    <div id="confirmDetail" class="popup-detail"></div>
+    <div class="popup-actions">
+      <button type="button" class="popup-btn ghost" onclick="resolveConfirm(false)">ไม่ยกเลิก</button>
+      <button type="button" class="popup-btn error" onclick="resolveConfirm(true)">ยืนยันยกเลิก</button>
+    </div>
+  </div>
+</div>
+
 <script>
 const LIFF_ID = "2008940385-hkDtMTsg";
 const GAS_URL = "https://script.google.com/macros/s/AKfycbykPRnk68c1xVID43GU9H1imxWRR_oqvlLU3RzwMBe_ZMgKYJkvc-UltDk9pcXobuTj/exec";
@@ -613,6 +660,25 @@ function showPopup({ type = "success", title = "", message = "", onClose = null 
   document.getElementById("popupMessage").textContent = message;
   popupCloseCb = onClose;
   document.getElementById("popupOverlay").classList.add("show");
+}
+
+let confirmResolver = null;
+
+function showConfirmCancel(item) {
+  const esc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  document.getElementById("confirmDetail").innerHTML =
+    `<div>👤 ${esc(item.inputName)}</div>` +
+    `<div>🎀 ${esc(item.activity)}</div>` +
+    `<div>🎁 ${esc(item.item)}</div>`;
+  document.getElementById("confirmOverlay").classList.add("show");
+  return new Promise(resolve => { confirmResolver = resolve; });
+}
+
+function resolveConfirm(result) {
+  document.getElementById("confirmOverlay").classList.remove("show");
+  const r = confirmResolver;
+  confirmResolver = null;
+  if (r) r(result);
 }
 
 function closePopup() {
@@ -1107,15 +1173,7 @@ async function loadMyBookings() {
     loadedBookings = Array.isArray(data) ? data : (data && Array.isArray(data.items) ? data.items : []);
 
     if (loadedBookings.length === 0) {
-      const matched = Number(data && data.matched) || 0;
-      let msg;
-      if (matched > 0) {
-        msg = `พบรายการ ${matched} รายการ แต่ยกเลิกไม่ได้ (ส่งข้อความแล้ว ${data.hiddenSent || 0} / ยกเลิกแล้ว ${data.hiddenCancelled || 0})`;
-      } else if (!phoneQuery) {
-        msg = `ไม่พบรายการที่ตรงกับ LINE นี้ (userId ${String(userIdQuery).slice(0, 8)}…) ลองค้นหาด้วยเบอร์โทรแทน`;
-      } else {
-        msg = "ไม่พบรายการที่ตรงกับเบอร์โทรนี้";
-      }
+      const msg = "ไม่มีข้อมูล";
       container.innerHTML = `<div class="empty-state">${msg}</div>`;
       return;
     }
@@ -1143,7 +1201,7 @@ async function cancelBookingItem(index, btnEl) {
   const item = loadedBookings[index];
   if (!item) return;
 
-  const ok = confirm(`ยืนยันการยกเลิกรายการนี้ใช่หรือไม่?\n\n👤 ${item.inputName}\n🎀 ${item.activity}\n🎁 ${item.item}`);
+  const ok = await showConfirmCancel(item);
   if (!ok) return;
 
   btnEl.disabled = true;
