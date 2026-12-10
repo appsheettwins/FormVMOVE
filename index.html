@@ -77,9 +77,9 @@ body {
   font-weight: 600;
   margin-bottom: 14px;
   min-height: 20px;
+  word-break: break-word;
 }
 
-/* แถบสลับโหมด จอง / ตรวจสอบ-ยกเลิก */
 .nav-tabs {
   display: flex;
   background: #f1f5f9;
@@ -270,7 +270,6 @@ body {
   cursor: pointer;
 }
 
-/* ส่วนหน้าตรวจสอบ / ยกเลิกรายการ */
 .search-bar {
   display: flex;
   gap: 8px;
@@ -399,9 +398,8 @@ body {
 <body>
 <div class="card">
   <div class="header-title">สำรองที่นั่งกิจกรรมธรรมยาตรา</div>
-  <div id="lineNameDisplay"></div>
+  <div id="lineNameDisplay">กำลังเชื่อมต่อ LINE...</div>
 
-  <!-- แถบสลับโหมด -->
   <div class="nav-tabs">
     <button type="button" id="tabBook" class="nav-tab active" onclick="switchTab('book')">
       📝 สำรองที่นั่ง
@@ -411,7 +409,6 @@ body {
     </button>
   </div>
 
-  <!-- หน้า 1: ฟอร์มสำรองที่นั่ง -->
   <div id="bookSection">
     <div id="form">
       <div class="form-group">
@@ -477,7 +474,6 @@ body {
     </div>
   </div>
 
-  <!-- หน้า 2: ตรวจสอบและยกเลิกรายการ -->
   <div id="cancelSection" style="display: none;">
     <div class="search-bar">
       <input type="tel"
@@ -528,36 +524,130 @@ function setLineStatusText(msg, isError = false) {
   el.innerText = msg;
 }
 
+// ทำความสะอาด query string ที่ LINE LIFF แนบมา เช่น liff.state, code, state, liffClientId
+// เพื่อให้เวลาเรียก liff.login() หรือ reload ไม่ติดพารามิเตอร์ OAuth เก่าซ้ำจน init ค้าง
+function getCleanRedirectUrl() {
+  try {
+    const url = new URL(window.location.href);
+    const paramsToStrip = ["code", "state", "liffClientId", "liffRedirectUri"];
+    paramsToStrip.forEach(k => url.searchParams.delete(k));
+    return url.toString();
+  } catch (e) {
+    return window.location.href.split("?")[0];
+  }
+}
+
+function formatLiffError(err) {
+  if (!err) return "Unknown error";
+  if (typeof err === "string") return err;
+  const code = err.code ? `[${err.code}] ` : "";
+  const msg = err.message || err.error || JSON.stringify(err);
+  return code + msg;
+}
+
+// ใช้ JSONP เป็นตัวสำรองอัตโนมัติหากเปิดใน LIFF WebView แล้ว fetch() ติด CORS หรือ redirect ของ Google Apps Script
+function fetchJsonp(urlWithParam, timeoutMs = 8000) {
+  return new Promise((resolve, reject) => {
+    const cbName = "vmoveCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+    const sep = urlWithParam.indexOf("?") >= 0 ? "&" : "?";
+    const script = document.createElement("script");
+    let finished = false;
+
+    const timer = setTimeout(() => {
+      if (finished) return;
+      finished = true;
+      cleanup();
+      reject(new Error("JSONP timeout"));
+    }, timeoutMs);
+
+    function cleanup() {
+      clearTimeout(timer);
+      try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+      if (script && script.parentNode) script.parentNode.removeChild(script);
+    }
+
+    window[cbName] = function (data) {
+      if (finished) return;
+      finished = true;
+      cleanup();
+      resolve(data);
+    };
+
+    script.src = `${urlWithParam}${sep}callback=${cbName}&_t=${Date.now()}`;
+    script.onerror = function () {
+      if (finished) return;
+      finished = true;
+      cleanup();
+      reject(new Error("JSONP script load error"));
+    };
+
+    document.body.appendChild(script);
+  });
+}
+
+async function requestGasGet(queryString) {
+  const fullUrl = `${GAS_URL}${queryString.startsWith("?") ? "" : "?"}${queryString}`;
+  try {
+    const res = await fetch(fullUrl, { cache: "no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    return await res.json();
+  } catch (fetchErr) {
+    return await fetchJsonp(fullUrl);
+  }
+}
+
 async function init() {
   loadSavedUserInfo();
   loadActivities();
 
   if (typeof liff === "undefined") {
-    setLineStatusText("⚠️ ไม่พบ LIFF SDK (กรุณาเปิดผ่านแอป LINE)", true);
+    setLineStatusText("⚠️ โหลด LIFF SDK ไม่สำเร็จ (ตรวจการเชื่อมต่ออินเทอร์เน็ต)", true);
     return;
   }
 
   try {
-    await liff.init({ liffId: LIFF_ID });
+    // ใส่ timeout กันกรณี LIFF WebView ค้างบนบางเครื่อง
+    await Promise.race([
+      liff.init({ liffId: LIFF_ID }),
+      new Promise((_, reject) => setTimeout(() => reject(new Error("liff.init timeout")), 10000))
+    ]);
 
     if (!liff.isLoggedIn()) {
-      liff.login({ redirectUri: window.location.href });
+      setLineStatusText("กำลังเข้าสู่ระบบ LINE...", false);
+      liff.login({ redirectUri: getCleanRedirectUrl() });
       return;
     }
 
-    profile = await liff.getProfile();
+    try {
+      profile = await liff.getProfile();
+    } catch (profErr) {
+      // สำรองจาก ID Token หาก getProfile() ติดสิทธิ์บางเครื่อง
+      const decoded = typeof liff.getDecodedIDToken === "function" ? liff.getDecodedIDToken() : null;
+      if (decoded) {
+        profile = {
+          userId: decoded.sub || "",
+          displayName: decoded.name || "",
+          pictureUrl: decoded.picture || ""
+        };
+      } else {
+        throw profErr;
+      }
+    }
+
     if (profile && profile.displayName) {
       setLineStatusText("สวัสดี " + profile.displayName, false);
+    } else {
+      setLineStatusText("เชื่อมต่อ LINE แล้ว", false);
     }
 
     const params = new URLSearchParams(window.location.search);
-    if (params.get("mode") === "cancel") {
+    const liffState = params.get("liff.state") || "";
+    if (params.get("mode") === "cancel" || liffState.indexOf("mode=cancel") >= 0) {
       switchTab("cancel");
     }
   } catch (error) {
     console.error("LIFF init/getProfile error:", error);
-    const errMsg = error && error.message ? error.message : String(error);
-    setLineStatusText("⚠️ ดึงข้อมูล LINE ไม่ได้: " + errMsg, true);
+    setLineStatusText("⚠️ ดึงข้อมูล LINE ไม่ได้: " + formatLiffError(error), true);
   }
 }
 
@@ -575,10 +665,8 @@ function switchTab(tab) {
 
 async function loadActivities() {
   try {
-    const res = await fetch(GAS_URL + "?mode=activity", { cache: "no-store" });
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    const rawJson = await res.json();
-    const list = Array.isArray(rawJson) ? rawJson : (Array.isArray(rawJson.data) ? rawJson.data : []);
+    const rawJson = await requestGasGet("?mode=activity");
+    const list = Array.isArray(rawJson) ? rawJson : (Array.isArray(rawJson && rawJson.data) ? rawJson.data : []);
 
     if (list.length > 0) {
       activities = list.map(row => ({
@@ -586,8 +674,13 @@ async function loadActivities() {
         item: String(row.item || "").trim(),
         travelTime: String(row.travelTime || "13.30 น.").trim()
       })).filter(r => r.activity && r.item);
-    } else {
-      throw new Error("ไม่มีข้อมูลกิจกรรมในชีต");
+    }
+
+    if (activities.length === 0) {
+      activities = [
+        { activity: "จุดประทีป", item: "9 ม.ค. คลองบางนางแท่น", travelTime: "13.30 น." },
+        { activity: "ตักบาตรพระ", item: "10 ม.ค. ลานธรรม", travelTime: "06.30 น." }
+      ];
     }
 
     renderActivityOptions();
@@ -824,7 +917,7 @@ async function submitAll() {
         }
       } catch (err) {
         console.error(err);
-        statusMsg = "บันทึกชีตแล้ว แต่ส่งข้อความเข้าแชตไม่สำเร็จ";
+        statusMsg = "บันทึกชีตแล้ว แต่ส่งข้อความเข้าแชตไม่สำเร็จ: " + formatLiffError(err);
       }
     } else {
       statusMsg = "บันทึกชีตแล้ว (เปิดนอกแอป LINE จึงไม่ส่งเข้าแชต)";
@@ -869,10 +962,9 @@ async function loadMyBookings() {
   container.innerHTML = `<div class="empty-state">⏳ กำลังค้นหารายการจอง...</div>`;
 
   try {
-    const url = `${GAS_URL}?mode=mybookings&userId=${encodeURIComponent(userIdQuery)}&phone=${encodeURIComponent(phoneQuery)}`;
-    const res = await fetch(url, { cache: "no-store" });
-    const data = await res.json();
-    loadedBookings = Array.isArray(data) ? data : (data.items || []);
+    const query = `mode=mybookings&userId=${encodeURIComponent(userIdQuery)}&phone=${encodeURIComponent(phoneQuery)}`;
+    const data = await requestGasGet(query);
+    loadedBookings = Array.isArray(data) ? data : (data && data.items ? data.items : []);
 
     if (loadedBookings.length === 0) {
       container.innerHTML = `<div class="empty-state">ไม่พบรายการที่สำรองไว้ (หรือถูกยกเลิกทั้งหมดแล้ว)</div>`;
