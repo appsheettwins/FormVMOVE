@@ -518,7 +518,7 @@ body {
       📝 สำรองที่นั่ง
     </button>
     <button type="button" id="tabCancel" class="nav-tab tab-cancel-style" onclick="switchTab('cancel')">
-      ❌ ยกเลิก
+      ❌ ยกเลิกกิจกรรม
     </button>
   </div>
 
@@ -952,7 +952,9 @@ function addItemToList() {
   allEntries.push({ inputName, phone, activity, item, travelTime });
   saveUserInfoLocally(inputName, phone);
 
-  document.getElementById('item').selectedIndex = 0;
+  // เพิ่มแล้วให้เลือกกิจกรรม/รายการใหม่ เหมือนเข้าหน้าเว็บครั้งแรก
+  document.getElementById('activity').selectedIndex = 0;
+  document.getElementById('item').innerHTML = '<option value="">-- เลือกรายการ --</option>';
   renderCart();
   checkButtons();
 }
