@@ -1,1970 +1,1259 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>V-MOVE Chat • LINE OA LIFF Admin</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Anuphan', 'system-ui', '-apple-system', 'sans-serif'] },
-          colors: {
-            kitty: { pink: '#EC4899', dark: '#BE185D', soft: '#FCE7F3', lavender: '#A855F7', orange: '#F97316' },
-            line: { green: '#06C755', dark: '#049940', soft: '#E6F9EE' }
-          }
-        }
-      }
-    };
-  </script>
-  <style>
-    body { font-family: 'Anuphan', system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>สำรองที่นั่ง V-MOVE</title>
+
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+
+<style>
+:root {
+  --primary-gradient: linear-gradient(135deg, #4facfe, #00f2fe);
+  --primary-color: #00c853;
+  --secondary-color: #ff6a00;
+  --danger-color: #ef4444;
+  --card-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+  --input-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+  --transition: all 0.3s ease;
+}
+
+body {
+  font-family: 'Segoe UI', 'Kanit', system-ui, sans-serif;
+  background: var(--primary-gradient);
+  margin: 0;
+  padding: 12px;
+  min-height: 100vh;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.card {
+  background: #fff;
+  border-radius: 24px;
+  padding: 24px;
+  max-width: 500px;
+  width: 100%;
+  margin: 10px auto;
+  box-shadow: var(--card-shadow);
+  position: relative;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 6px;
+  background: linear-gradient(90deg, #ff6a00, #ff2d55, #34c759);
+}
+
+.header-title {
+  text-align: center;
+  font-size: 14.5px;
+  font-weight: 600;
+  margin-bottom: 10px;
+  padding-bottom: 12px;
+  position: relative;
+  background: linear-gradient(90deg, #ff6a00, #ff2d55, #34c759);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.header-title::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 60px; height: 4px;
+  background: linear-gradient(90deg, #ff6a00, #ff2d55, #34c759);
+  border-radius: 2px;
+}
+
+#lineNameDisplay {
+  text-align: center;
+  color: #d4af37;
+  font-size: 14.5px;
+  font-weight: 600;
+  margin-bottom: 14px;
+  min-height: 20px;
+  word-break: break-word;
+}
+
+.nav-tabs {
+  display: flex;
+  background: #f1f5f9;
+  border-radius: 14px;
+  padding: 4px;
+  margin-bottom: 18px;
+  gap: 4px;
+}
+
+.nav-tab {
+  flex: 1;
+  padding: 11px 8px;
+  border: none;
+  border-radius: 11px;
+  background: transparent;
+  color: #64748b;
+  font-size: 14.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transition);
+  font-family: inherit;
+}
+
+.nav-tab.active {
+  background: #fff;
+  color: #0f172a;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.nav-tab.active.tab-cancel-style {
+  color: #dc2626;
+}
+
+.form-group { margin-bottom: 16px; }
+
+.form-group label {
+  font-weight: 600;
+  margin-bottom: 6px;
+  display: block;
+  color: #333;
+  font-size: 15px;
+}
+
+.form-group input, .form-group select {
+  width: 100%;
+  padding: 14px 16px;
+  font-size: 16px;
+  border-radius: 14px;
+  border: 2px solid #e1e5e9;
+  background: #f8f9fa;
+  color: #0f172a;
+  font-weight: 600;
+  transition: var(--transition);
+  box-sizing: border-box;
+  font-family: inherit;
+  -webkit-appearance: none;
+}
+
+.form-group input::placeholder {
+  color: #94a3b8;
+  font-weight: 400;
+}
+
+.form-group select option {
+  color: #0f172a;
+  font-weight: 600;
+}
+
+.form-group input:focus, .form-group select:focus {
+  outline: none;
+  border-color: #4facfe;
+  background: #fff;
+  box-shadow: var(--input-shadow);
+}
+
+.btn-row {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-add {
+  flex: 1;
+  padding: 14px;
+  font-size: 15px;
+  border-radius: 14px;
+  border: 2px dashed #0284c7;
+  background: #f0f9ff;
+  color: #0369a1;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.btn-add:disabled {
+  border-color: #cbd5e1;
+  background: #f8fafc;
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+
+.btn-clear-person {
+  padding: 14px;
+  font-size: 14px;
+  border-radius: 14px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #475569;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cart-box {
+  margin-top: 18px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 14px;
+  display: none;
+}
+
+.cart-header {
+  font-size: 14px;
+  font-weight: 700;
+  color: #334155;
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.person-group {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-left: 4px solid #3b82f6;
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+}
+
+.person-group-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1e3a8a;
+  margin-bottom: 6px;
+  padding-bottom: 6px;
+  border-bottom: 1px dashed #e2e8f0;
+}
+
+.cart-subitem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  padding: 4px 0;
+  color: #1e293b;
+}
+
+.btn-remove {
+  background: #fee2e2;
+  color: #dc2626;
+  border: none;
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.btn-primary {
+  margin-top: 16px;
+  width: 100%;
+  padding: 17px;
+  font-size: 17px;
+  border-radius: 16px;
+  border: none;
+  background: var(--primary-color);
+  color: #fff;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 6px 15px rgba(0, 200, 83, 0.3);
+}
+
+.btn-primary:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.btn-secondary {
+  margin-top: 16px;
+  width: 100%;
+  padding: 15px;
+  font-size: 16px;
+  border-radius: 16px;
+  border: none;
+  background: var(--secondary-color);
+  color: #fff;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.search-bar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.search-bar input {
+  flex: 1;
+  padding: 12px 14px;
+  font-size: 15px;
+  border-radius: 12px;
+  border: 2px solid #e1e5e9;
+  background: #f8f9fa;
+  font-family: inherit;
+}
+
+.popup-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 9999;
+}
+
+.popup-overlay.show {
+  display: flex;
+  animation: popupFade 0.2s ease;
+}
+
+.popup-box {
+  background: #fff;
+  border-radius: 24px;
+  padding: 28px 22px 22px;
+  width: 100%;
+  max-width: 320px;
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+  animation: popupPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.popup-icon {
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 34px;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, #34d399, #00c853);
+  box-shadow: 0 8px 20px rgba(0, 200, 83, 0.35);
+}
+
+.popup-icon.error {
+  background: linear-gradient(135deg, #f87171, #ef4444);
+  box-shadow: 0 8px 20px rgba(239, 68, 68, 0.35);
+}
+
+.popup-title {
+  font-size: 19px;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 6px;
+}
+
+.popup-message {
+  font-size: 14.5px;
+  color: #64748b;
+  line-height: 1.55;
+  margin-bottom: 18px;
+  white-space: pre-line;
+  word-break: break-word;
+}
+
+.popup-btn {
+  width: 100%;
+  padding: 13px;
+  border: none;
+  border-radius: 14px;
+  background: var(--primary-color);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: 0 6px 15px rgba(0, 200, 83, 0.3);
+}
+
+.popup-btn.error {
+  background: var(--danger-color);
+  box-shadow: 0 6px 15px rgba(239, 68, 68, 0.3);
+}
+
+.popup-icon.warn {
+  background: linear-gradient(135deg, #fbbf24, #f97316);
+  box-shadow: 0 8px 20px rgba(249, 115, 22, 0.35);
+}
+
+.popup-detail {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-left: 4px solid #ef4444;
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 18px;
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #1e293b;
+  word-break: break-word;
+}
+
+.popup-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.popup-actions .popup-btn {
+  flex: 1;
+}
+
+.popup-btn.ghost {
+  background: #f1f5f9;
+  color: #475569;
+  box-shadow: none;
+}
+
+@keyframes popupFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes popupPop {
+  from { transform: scale(0.8); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.booking-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+.booking-card {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-left: 5px solid #0ea5e9;
+  border-radius: 14px;
+  padding: 14px;
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #1e293b;
+}
+
+.booking-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 4px;
+}
+
+.status-badge {
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #dcfce7;
+  color: #15803d;
+  font-weight: 700;
+}
+
+.btn-cancel-item {
+  margin-top: 10px;
+  width: 100%;
+  padding: 11px;
+  border-radius: 10px;
+  border: none;
+  background: var(--danger-color);
+  color: #fff;
+  font-size: 14.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.btn-cancel-item:disabled {
+  background: #cbd5e1;
+  cursor: not-allowed;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 28px 14px;
+  color: #64748b;
+  font-size: 14.5px;
+  background: #f8fafc;
+  border-radius: 14px;
+  border: 1px dashed #cbd5e1;
+}
+
+#summary { display: none; text-align: center; }
+
+.success-container {
+  color: var(--primary-color);
+  background: rgba(0, 200, 83, 0.08);
+  border-radius: 20px;
+  padding: 18px;
+  margin-bottom: 16px;
+  border: 1px solid rgba(0, 200, 83, 0.2);
+}
+
+.success-title { font-size: 19px; font-weight: bold; margin-bottom: 4px; }
+.success-subtitle { font-size: 14px; }
+
+.summary-card {
+  white-space: pre-line;
+  text-align: left;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-left: 5px solid var(--primary-color);
+  border-radius: 14px;
+  padding: 14px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #1e293b;
+  margin-bottom: 12px;
+}
+</style>
 </head>
-<body class="bg-pink-50/40 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen">
-  <div id="app" class="min-h-screen flex flex-col">
-    <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-pink-100 dark:border-slate-800 px-3 sm:px-4 py-2.5">
-      <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-10 h-10 rounded-full bg-pink-100 dark:bg-pink-950 flex items-center justify-center text-xl shrink-0">🐱</div>
-          <div class="min-w-0">
-            <h1 id="topBarTitle" class="font-extrabold text-sm sm:text-base truncate">จัดการแชตยืนยัน 🐱</h1>
-            <p id="liffStatusText" class="text-[11px] font-semibold text-pink-700 dark:text-pink-400 truncate">🐾 V-MOVE Kitty CRM • LINE OA LIFF</p>
-          </div>
-        </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <div id="liffUserBadge" class="hidden items-center gap-1.5 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 rounded-full pl-1 pr-2.5 py-0.5">
-            <img id="liffUserAvatar" src="" alt="" class="w-6 h-6 rounded-full object-cover bg-emerald-200" />
-            <span id="liffUserName" class="text-xs font-bold text-emerald-800 dark:text-emerald-300 max-w-[85px] truncate"></span>
-          </div>
-          <button onclick="toggleDarkMode()" title="โหมดสว่าง/มืด" class="w-10 h-10 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800">
-            <span id="darkModeIcon">🌙</span>
-          </button>
-          <button onclick="openSettingsModal()" title="ตั้งค่า LIFF & LINE OA" class="w-10 h-10 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800">⚙️</button>
-          <button onclick="refreshAll(false)" title="รีเฟรชข้อมูล" class="w-10 h-10 rounded-xl bg-pink-500 hover:bg-pink-600 text-white flex items-center justify-center shadow-sm">
-            <span id="refreshIcon" class="inline-block">🔄</span>
-          </button>
-        </div>
-      </div>
-    </header>
 
-    <nav class="bg-white dark:bg-slate-900 border-b border-pink-100 dark:border-slate-800 px-2.5 py-2 sticky top-[61px] z-20">
-      <div class="max-w-7xl mx-auto grid grid-cols-4 gap-1.5 sm:gap-2">
-        <button onclick="switchTab('chats')" id="tab-btn-chats" class="tab-btn relative flex items-center justify-center gap-1 py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition">
-          <span>แชต 🐱</span>
-          <span id="navPendingBadge" class="hidden px-1.5 py-0.5 text-[10px] rounded-full bg-pink-500 text-white font-extrabold">0</span>
+<body>
+<div class="card">
+  <div class="header-title">สำรองที่นั่งกิจกรรมธรรมยาตรา</div>
+  <div id="lineNameDisplay">กำลังเชื่อมต่อ LINE...</div>
+
+  <div class="nav-tabs">
+    <button type="button" id="tabBook" class="nav-tab active" onclick="switchTab('book')">
+      📝 สำรองที่นั่ง
+    </button>
+    <button type="button" id="tabCancel" class="nav-tab tab-cancel-style" onclick="switchTab('cancel')">
+      ❌ ยกเลิกกิจกรรม
+    </button>
+  </div>
+
+  <div id="bookSection">
+    <div id="form">
+      <div class="form-group">
+        <label for="inputName">👤 ชื่อ-นามสกุล</label>
+        <input id="inputName" placeholder="ระบุชื่อและนามสกุล" oninput="checkButtons()" />
+      </div>
+
+      <div class="form-group">
+        <label for="phone">📞 เบอร์โทรศัพท์</label>
+        <input type="tel"
+          id="phone"
+          placeholder="กรอกเบอร์โทร 10 หลัก (ขึ้นต้นด้วย 0)"
+          inputmode="numeric"
+          maxlength="10"
+          oninput="this.value=normalizePhoneInput(this.value); checkButtons();" />
+      </div>
+
+      <div class="form-group">
+        <label for="activity">🚩 กิจกรรม</label>
+        <select id="activity" onchange="updateItems(); checkButtons();">
+          <option value="">-- เลือกกิจกรรม --</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="item">🚌 รายการเดินทาง</label>
+        <select id="item" onchange="checkButtons()">
+          <option value="">-- เลือกรายการ --</option>
+        </select>
+      </div>
+
+      <div class="btn-row">
+        <button id="addItemBtn" class="btn-add" onclick="addItemToList()" disabled>
+          ➕ เพิ่มลงรายการ
         </button>
-        <button onclick="switchTab('bookings')" id="tab-btn-bookings" class="tab-btn flex items-center justify-center gap-1 py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition"><span>รายการ 🎀</span></button>
-        <button onclick="switchTab('tickets')" id="tab-btn-tickets" class="tab-btn flex items-center justify-center gap-1 py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition"><span>รับบัตร 🎫</span></button>
-        <button onclick="switchTab('summary')" id="tab-btn-summary" class="tab-btn flex items-center justify-center gap-1 py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition"><span>สถิติ 🐾</span></button>
+        <button type="button" class="btn-clear-person" onclick="clearPersonInputs()" title="ล้างชื่อ-เบอร์เพื่อพิมพ์คนถัดไป">
+          👤 คนถัดไป
+        </button>
       </div>
-    </nav>
 
-    <div id="errorBanner" class="hidden max-w-7xl mx-auto w-full px-3 pt-3">
-      <div class="bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-200 rounded-2xl px-4 py-3 flex items-center justify-between gap-3 text-sm">
-        <span id="errorBannerText">เกิดข้อผิดพลาดในการโหลดข้อมูล</span>
-        <button onclick="refreshAll(false)" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-bold shrink-0">ลองใหม่</button>
+      <div id="cartBox" class="cart-box">
+        <div class="cart-header">
+          <span>📋 สรุปรายชื่อและกิจกรรม</span>
+          <span id="cartCount">0 คน / 0 รายการ</span>
+        </div>
+        <div id="cartList"></div>
       </div>
+
+      <div id="addHint" style="display:none; text-align:center; color:#ef4444; font-size:13px; font-weight:600; margin-bottom:8px;">
+        👆 กรุณากด "เพิ่มลงรายการ" ก่อนจึงจะบันทึกได้
+      </div>
+
+      <button id="saveBtn" class="btn-primary" onclick="submitAll()" disabled>
+        🚀 บันทึกและส่งเข้า LINE
+      </button>
     </div>
 
-    <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-4">
-      <section id="tab-chats" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div id="chatListPane" class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-pink-100 dark:border-slate-800 overflow-hidden flex flex-col">
-          <div class="p-3.5 border-b border-pink-100 dark:border-slate-800 space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <span id="chatCountTitle" class="font-extrabold text-sm">🐱 รายชื่อแชต (0)</span>
-              <span id="chatPendingPill" class="text-xs font-bold px-2.5 py-1 rounded-full bg-pink-100 text-pink-700">⏳ รอส่ง 0 ราย</span>
-            </div>
-            <input id="chatSearchInput" type="search" placeholder="🔍 ค้นหาชื่อลูกค้า กิจกรรม หรือเบอร์โทร..."
-              oninput="state.chatSearch = this.value; renderChats()"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-pink-400" />
-            <div class="flex flex-wrap items-center gap-1.5">
-              <button onclick="setChatFilter('ALL')" id="filter-ALL" class="px-3 py-1.5 rounded-xl text-xs font-bold border">ทั้งหมด 🐾</button>
-              <button onclick="setChatFilter('PENDING')" id="filter-PENDING" class="px-3 py-1.5 rounded-xl text-xs font-bold border">รอส่ง ⏳</button>
-              <button onclick="setChatFilter('SENT')" id="filter-SENT" class="px-3 py-1.5 rounded-xl text-xs font-bold border">ส่งแล้ว ✅</button>
-              <button onclick="handleBulkCopyAndMarkSent()" id="bulkCopyBtn" class="relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#06C755] hover:bg-[#049940] text-white disabled:opacity-40">
-                <span>📋 คัดลอกทั้งหมด</span>
-                <span id="bulkCopyBadge" class="px-1.5 py-0.5 rounded-full bg-pink-600 text-white text-[10px] font-extrabold">0</span>
-              </button>
-              <button onclick="handleSyncCancelledToData1()" id="cancelSyncBtn" class="relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border border-rose-300 text-rose-600 bg-rose-50 hover:bg-rose-100 disabled:opacity-40">
-                <span id="cancelSyncLabel">🚫 ยกเลิก</span>
-                <span id="cancelSyncBadge" class="hidden px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold">0</span>
-              </button>
-            </div>
-            <div id="bulkProgressBar" class="hidden bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl px-3 py-2 text-xs font-bold"></div>
-            <div id="cancelProgressBar" class="hidden bg-rose-50 border border-rose-200 text-rose-700 rounded-xl px-3 py-2 text-xs font-bold"></div>
-          </div>
-          <div id="customerListContainer" class="p-3 space-y-2.5 max-h-[70vh] overflow-y-auto"></div>
-        </div>
-        <div id="chatDetailPane" class="hidden lg:flex lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-pink-100 dark:border-slate-800 overflow-hidden flex-col min-h-[420px]">
-          <div id="chatDetailContent" class="flex-1 flex flex-col"></div>
-        </div>
-      </section>
-
-      <section id="tab-bookings" class="hidden space-y-3">
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-pink-100 dark:border-slate-800 p-3.5 space-y-2.5">
-          <input id="bookingSearchInput" type="search" placeholder="🔍 ค้นหาชื่อผู้จอง ชื่อแชต กิจกรรม หรือรายการ..."
-            oninput="state.bookingSearch = this.value; renderBookings()"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-pink-400" />
-          <div class="flex flex-wrap items-center gap-2">
-            <div id="bookingActivityChips" class="flex-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
-            <select id="bookingItemFilter" onchange="state.bookingItem = this.value; renderBookings()"
-              class="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-bold max-w-[190px]">
-              <option value="all">🎁 รายการทั้งหมด 🐾</option>
-            </select>
-          </div>
-          <div id="bookingSummaryLine" class="text-xs font-semibold text-slate-500">🐱 พบทั้งหมด 0 รายการ • รวม 0 ท่าน ✨</div>
-        </div>
-        <div id="bookingsListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
-      </section>
-
-      <section id="tab-tickets" class="hidden space-y-3">
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-pink-100 dark:border-slate-800 overflow-hidden">
-          <div class="px-3.5 py-2.5 flex items-center gap-2 flex-wrap">
-            <button onclick="setTicketSubTab(false)" id="ticketSubBtnPickup" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition">🎫 รับบัตรขึ้นรถ</button>
-            <button onclick="setTicketSubTab(true)" id="ticketSubBtnRef" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition">🪪 เลขบัตรอ้างอิง (0)</button>
-            <div class="flex-1"></div>
-            <button onclick="openSettingsModal()" class="px-2.5 py-2 rounded-xl text-pink-700 dark:text-pink-300 hover:bg-pink-50 dark:hover:bg-slate-800 text-xs font-bold">&lt;/&gt; ตั้งค่าเชื่อม</button>
-          </div>
-          <div id="ticketConditionBar" class="border-t border-pink-100 dark:border-slate-800 px-3.5 py-2.5 flex items-center justify-between gap-2.5">
-            <div class="flex items-center gap-2 min-w-0 flex-1">
-              <span class="text-lg shrink-0">⏰</span>
-              <div class="min-w-0">
-                <div id="ticketCondTitle" class="text-xs sm:text-sm font-bold text-pink-700 dark:text-pink-300 truncate">🐾 ยังไม่ได้ตั้งค่าเงื่อนไขแสดงผล</div>
-                <div id="ticketCondSubtitle" class="text-[11px] text-slate-500 truncate">กดปุ่ม 'เงื่อนไข' ด้านขวาเพื่อเลือกกิจกรรมและเวลา</div>
-              </div>
-            </div>
-            <button onclick="openConditionPasscodeModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-pink-500 hover:bg-pink-600 text-white text-xs font-bold shrink-0">🔒 เงื่อนไข</button>
-          </div>
-        </div>
-
-        <div id="ticketPickupPane" class="space-y-3">
-          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-pink-100 dark:border-slate-800 p-3 space-y-2.5">
-            <div class="flex gap-2">
-              <input id="ticketSearchInput" type="search" placeholder="ค้นหาชื่อ เลขบัตร เบอร์โทร หรือสแกน QR..."
-                oninput="state.ticketSearch = this.value; renderTickets()"
-                class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-pink-400" />
-              <button onclick="triggerQrScan('list_search')" class="px-3.5 py-2.5 rounded-xl bg-pink-500 hover:bg-pink-600 text-white text-xs sm:text-sm font-bold shrink-0">📷 สแกน QR</button>
-            </div>
-            <div id="ticketStatusTabsRow" class="hidden grid grid-cols-2 gap-2">
-              <button onclick="setTicketPickedUpTab(false)" id="ticketTabPendingBtn" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold border transition">⏳ ยังไม่รับบัตร (0)</button>
-              <button onclick="setTicketPickedUpTab(true)" id="ticketTabPickedBtn" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold border transition">✅ รับบัตรแล้ว (0)</button>
-            </div>
-          </div>
-          <div id="ticketCardsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-        </div>
-
-        <div id="ticketReferencePane" class="hidden space-y-3">
-          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 p-4 space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <h3 class="font-extrabold text-sm text-pink-700 dark:text-pink-300">🔍 ค้นหา / สแกน QR เลขบัตร</h3>
-              <button onclick="openAssignModal({ booking: null, openCamera: false, initialCode: state.refLookupQuery })"
-                class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-emerald-500 text-emerald-700 dark:text-emerald-300 text-xs font-bold hover:bg-emerald-50">➕ เพิ่มเลขบัตร</button>
-            </div>
-            <div class="flex gap-2">
-              <input id="refLookupInput" type="search" placeholder="ค้นหาเลขบัตร ชื่อ หรือเบอร์โทร..."
-                oninput="state.refLookupQuery = this.value; renderTickets()"
-                class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-pink-400" />
-              <button onclick="triggerQrScan('ref_lookup')" class="px-3.5 py-2.5 rounded-xl bg-pink-500 hover:bg-pink-600 text-white text-xs sm:text-sm font-bold shrink-0">📷 สแกน QR</button>
-            </div>
-          </div>
-          <div id="refCardsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-        </div>
-      </section>
-
-      <section id="tab-summary" class="hidden space-y-3">
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-pink-100 dark:border-slate-800 p-4 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="font-extrabold text-base">🐾 สรุปยอดจองกิจกรรม</h2>
-            <p class="text-xs text-slate-500">ข้อมูลจากชีต "สรุปยอดจอง"</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <input id="summarySearchInput" type="search" placeholder="🔍 ค้นหากิจกรรม/รายการ..."
-              oninput="state.summarySearch = this.value; renderSummary()"
-              class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
-            <span id="summaryTotalBadge" class="px-3 py-2 rounded-xl bg-pink-500 text-white text-xs font-extrabold shrink-0">รวม 0</span>
-          </div>
-        </div>
-        <div id="summaryGridContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-      </section>
-    </main>
-  </div>
-
-  <!-- MODALS -->
-  <div id="passcodeModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-pink-100 dark:border-slate-700 max-w-sm w-full p-5 space-y-3 shadow-xl">
-      <div class="flex items-center gap-2"><span class="text-xl">🔐</span><h3 class="font-extrabold text-base">ตั้งค่าเงื่อนไขการรับบัตร</h3></div>
-      <p class="text-xs text-slate-500">กรุณาใส่รหัสผ่านเพื่อเข้าไปกำหนดกิจกรรม รายการ วันที่ และช่วงเวลาแสดงผล</p>
-      <input id="passcodeInput" type="password" inputmode="numeric" maxlength="8" placeholder="รหัสผ่าน" onkeydown="if(event.key==='Enter') submitConditionPasscode()"
-        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
-      <p id="passcodeError" class="hidden text-xs font-bold text-rose-600">❌ รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่</p>
-      <div class="flex justify-end gap-2 pt-1">
-        <button onclick="closePasscodeModal()" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold">ยกเลิก</button>
-        <button onclick="submitConditionPasscode()" class="px-4 py-2 rounded-xl bg-pink-500 hover:bg-pink-600 text-white text-xs font-bold">เข้าตั้งค่า</button>
+    <div id="summary">
+      <div class="success-container">
+        <div class="success-title">✅ บันทึกข้อมูลสำเร็จ</div>
+        <div class="success-subtitle" id="lineSendStatus">ส่งข้อความแยกตามรายชื่อเรียบร้อยแล้ว</div>
       </div>
+      <div id="sumText"></div>
+      <button class="btn-secondary" onclick="startNewSession()">
+        🔄 ทำรายการชุดใหม่
+      </button>
     </div>
   </div>
 
-  <div id="conditionModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-pink-100 dark:border-slate-700 max-w-lg w-full max-h-[90vh] flex flex-col shadow-xl">
-      <div class="px-5 py-3.5 border-b border-pink-100 dark:border-slate-800 flex items-center justify-between">
-        <h3 class="font-extrabold text-base">⏰ กำหนดเงื่อนไขและช่วงเวลารับบัตร</h3>
-        <button onclick="closeConditionModal()" class="text-slate-400 hover:text-slate-700 text-lg">✕</button>
-      </div>
-      <div class="p-4 space-y-4 overflow-y-auto flex-1">
-        <div class="bg-pink-50/80 dark:bg-pink-950/30 rounded-2xl p-3.5 space-y-3 border border-pink-200 dark:border-pink-900">
-          <div id="condFormHeader" class="text-xs font-extrabold text-pink-700 dark:text-pink-300">➕ กำหนดเงื่อนไขใหม่ (กำหนดล่วงหน้าได้)</div>
-          <div>
-            <label class="block text-[11px] font-bold mb-1">1. เลือกกิจกรรม</label>
-            <select id="condActivitySelect" onchange="onConditionActivityChange(this.value)" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-pink-300 text-sm font-bold text-pink-700"></select>
-          </div>
-          <div>
-            <label class="block text-[11px] font-bold mb-1">2. เลือกรายการที่ตรงกับกิจกรรม</label>
-            <select id="condItemSelect" onchange="onConditionItemChange(this.value)" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-pink-300 text-sm font-bold text-pink-700"></select>
-          </div>
-          <div class="space-y-1.5">
-            <label class="block text-[11px] font-bold">3. วันที่ในการแสดงรายชื่อ (แก้ไขได้)</label>
-            <div class="flex gap-2">
-              <input id="condDateInput" type="text" placeholder="เช่น 10 ธันวาคม 2569 หรือ ทุกวัน"
-                oninput="state.condDraft.date = (this.value.trim() === 'ทุกวัน' ? 'all' : this.value)"
-                class="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-pink-300 text-sm" />
-              <input id="condDateNativePicker" type="date" onchange="onPickNativeDate(this.value)" class="px-2 py-2 rounded-xl bg-white dark:bg-slate-800 border border-pink-300 text-xs font-bold" />
-            </div>
-            <div id="condDateQuickChips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
-          </div>
-          <div class="space-y-1.5">
-            <label class="block text-[11px] font-bold">4. ช่วงเวลาที่ให้แสดงรายชื่อ (แก้ไขได้)</label>
-            <div class="grid grid-cols-2 gap-2">
-              <div><span class="text-[11px] text-slate-500">เริ่มเวลา</span><input id="condStartTimeInput" type="time" onchange="state.condDraft.startTime = this.value || '06:00'" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-pink-300 text-sm font-bold text-pink-700" /></div>
-              <div><span class="text-[11px] text-slate-500">ถึงเวลา</span><input id="condEndTimeInput" type="time" onchange="state.condDraft.endTime = this.value || '12:00'" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-pink-300 text-sm font-bold text-pink-700" /></div>
-            </div>
-            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-              <button onclick="applyTimePreset('05:00','12:00')" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white dark:bg-slate-800 text-[11px] font-bold shrink-0">เช้า 05:00-12:00</button>
-              <button onclick="applyTimePreset('12:01','17:00')" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white dark:bg-slate-800 text-[11px] font-bold shrink-0">บ่าย 12:01-17:00</button>
-              <button onclick="applyTimePreset('17:01','23:59')" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white dark:bg-slate-800 text-[11px] font-bold shrink-0">เย็น 17:01-23:59</button>
-              <button onclick="applyTimePreset('00:00','23:59')" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white dark:bg-slate-800 text-[11px] font-bold shrink-0">ทั้งวัน 00:00-23:59</button>
-            </div>
-          </div>
-          <div class="flex gap-2">
-            <button id="condCancelEditBtn" onclick="cancelEditRule()" class="hidden px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold">ยกเลิกแก้ไข</button>
-            <button onclick="saveConditionRule()" id="condSaveRuleBtn" class="flex-1 py-2.5 rounded-xl bg-[#06C755] hover:bg-[#049940] text-white text-xs sm:text-sm font-bold">➕ เพิ่มเงื่อนไข</button>
-          </div>
-        </div>
-        <hr class="border-slate-200 dark:border-slate-800" />
-        <div class="space-y-2">
-          <div id="condRulesCountTitle" class="font-extrabold text-sm">📋 เงื่อนไขที่กำหนดไว้ (0)</div>
-          <div id="condRulesList" class="space-y-2"></div>
-        </div>
-      </div>
-      <div class="px-5 py-3 border-t border-pink-100 dark:border-slate-800 flex justify-end">
-        <button onclick="closeConditionModal()" class="px-5 py-2 rounded-xl bg-pink-500 hover:bg-pink-600 text-white text-xs font-bold">เสร็จสิ้น</button>
-      </div>
+  <div id="cancelSection" style="display: none;">
+    <div id="bookingListContainer" class="booking-list">
+      <div class="empty-state">กำลังโหลดรายการของคุณ...</div>
     </div>
   </div>
+</div>
 
-  <div id="assignModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-pink-100 dark:border-slate-700 max-w-md w-full p-5 space-y-3 shadow-xl max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between"><h3 id="assignModalTitle" class="font-extrabold text-base">🎫 บันทึกเลขบัตร</h3><button onclick="closeAssignModal()" class="text-slate-400 text-lg">✕</button></div>
-      <p id="assignModalDesc" class="text-xs text-slate-500">กรุณาสแกน QR Code หรือพิมพ์เลขบัตร เพื่อบันทึกข้อมูลผู้รับบัตร</p>
-      <button onclick="triggerQrScan('assign_modal')" class="w-full py-2.5 rounded-xl bg-pink-500 hover:bg-pink-600 text-white text-xs sm:text-sm font-bold">📷 สแกน QR Code</button>
-      <div><label class="block text-xs font-bold mb-1">เลขบัตร (QR / พิมพ์ตัวเลขเอง)</label><input id="assignCardInput" type="text" placeholder="กรอกเลขบัตรหรือสแกน QR" oninput="state.assign.cardInput=this.value; state.assign.method='MANUAL'" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" /></div>
-      <div><label class="block text-xs font-bold mb-1">ชื่อ-นามสกุล</label><input id="assignNameInput" type="text" placeholder="ชื่อผู้รับบัตร" oninput="state.assign.nameInput=this.value" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" /></div>
-      <div>
-        <label class="block text-xs font-bold mb-1">เบอร์โทร (สูงสุด 10 หลัก)</label>
-        <input id="assignPhoneInput" type="tel" maxlength="10" placeholder="08xxxxxxxx" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10); state.assign.phoneInput=this.value; document.getElementById('assignPhoneCount').textContent=this.value.length+'/10 หลัก'" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
-        <div id="assignPhoneCount" class="text-[11px] text-slate-400 mt-0.5">0/10 หลัก</div>
-      </div>
-      <div id="assignErrorBox" class="hidden p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold"></div>
-      <div class="flex justify-end gap-2 pt-2">
-        <button onclick="closeAssignModal()" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold">ยกเลิก</button>
-        <button id="assignSaveBtn" onclick="submitAssignCard()" class="px-4 py-2 rounded-xl bg-[#06C755] hover:bg-[#049940] text-white text-xs font-bold disabled:opacity-50">💾 บันทึก</button>
-      </div>
+<div id="popupOverlay" class="popup-overlay">
+  <div class="popup-box">
+    <div id="popupIcon" class="popup-icon">✓</div>
+    <div id="popupTitle" class="popup-title"></div>
+    <div id="popupMessage" class="popup-message"></div>
+    <button type="button" id="popupBtn" class="popup-btn" onclick="closePopup()">ตกลง</button>
+  </div>
+</div>
+
+<div id="confirmOverlay" class="popup-overlay">
+  <div class="popup-box">
+    <div class="popup-icon warn">?</div>
+    <div class="popup-title">ยืนยันการยกเลิก</div>
+    <div class="popup-message" style="margin-bottom:12px;">คุณต้องการยกเลิกรายการนี้ใช่หรือไม่</div>
+    <div id="confirmDetail" class="popup-detail"></div>
+    <div class="popup-actions">
+      <button type="button" class="popup-btn ghost" onclick="resolveConfirm(false)">ไม่ยกเลิก</button>
+      <button type="button" class="popup-btn error" onclick="resolveConfirm(true)">ยืนยันยกเลิก</button>
     </div>
   </div>
+</div>
 
-  <div id="cameraScanModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-4 space-y-3">
-      <div class="flex items-center justify-between"><h3 class="font-extrabold text-sm">📷 สแกน QR Code</h3><button onclick="stopCameraScanner()" class="text-slate-400 text-lg">✕</button></div>
-      <video id="qrVideoPreview" playsinline autoplay muted class="w-full aspect-square object-cover rounded-xl bg-black"></video>
-      <p class="text-xs text-center text-slate-500">หันกล้องไปที่ QR Code บนบัตร</p>
-      <button onclick="stopCameraScanner()" class="w-full py-2 rounded-xl border border-slate-300 text-xs font-bold">ปิดกล้อง</button>
-    </div>
-  </div>
+<script>
+const LIFF_ID = "2008940385-hkDtMTsg";
+const GAS_URL = "https://script.google.com/macros/s/AKfycbykPRnk68c1xVID43GU9H1imxWRR_oqvlLU3RzwMBe_ZMgKYJkvc-UltDk9pcXobuTj/exec";
+const STORAGE_KEY = "vmove_user_info_v1";
 
-  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-pink-100 dark:border-slate-700 max-w-md w-full p-5 space-y-3.5 shadow-xl">
-      <div class="flex items-center justify-between"><h3 class="font-extrabold text-base">⚙️ ตั้งค่า LIFF & การเชื่อมต่อ</h3><button onclick="closeSettingsModal()" class="text-slate-400 text-lg">✕</button></div>
-      <div class="space-y-3 text-sm">
-        <div><label class="block text-xs font-bold mb-1">LINE LIFF ID</label><input id="settingLiffId" type="text" placeholder="เช่น 2001234567-AbCdEfGh" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" /></div>
-        <div><label class="block text-xs font-bold mb-1">ID Chat (รหัส LINE OA ปลายทาง)</label><input id="settingBotId" type="text" placeholder="@247fcmtu" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" /></div>
-        <div><label class="block text-xs font-bold mb-1">ลิงก์ Google Apps Script Web App (/exec)</label><input id="settingWebAppUrl" type="url" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" /></div>
-      </div>
-      <div class="flex justify-end gap-2 pt-1">
-        <button onclick="closeSettingsModal()" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold">ปิด</button>
-        <button onclick="saveSettings()" class="px-4 py-2 rounded-xl bg-pink-500 hover:bg-pink-600 text-white text-xs font-bold">บันทึก ✨</button>
-      </div>
-    </div>
-  </div>
+let profile = {};
+let activities = [];
+let allEntries = [];
+let loadedBookings = [];
+let bookingRequestSeq = 0;
+let popupCloseCb = null;
 
-  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-bold shadow-lg max-w-[90vw] text-center"></div>
-  <script>
-    const CONFIG = {
-      CRM_SHEET_ID: '1XicHQ7p4mcYo-CJvKQFymqyXrMUOP68XaUD78PyqPe0',
-      CRM_SHEET_NAME: 'FormData',
-      STATS_SHEET_ID: '19HPPuaWXnKpUTauO1C6kD0r2z4QrlRZweFvX9lruhKI',
-      BOOKING_SHEET_NAME: 'data1',
-      FORM_ACTIVITY_SHEET: 'FormActivity',
-      SUMMARY_SHEET_NAME: 'สรุปยอดจอง',
-      DATA2_SHEET_ID: '1UG7LzrgneR8rmQluVGwc7oxKHtEy3IcqUvCGADdGVjo',
-      DATA2_SHEET_NAME: 'DATA2',
-      DEFAULT_WEB_APP_URL: 'https://script.google.com/macros/s/AKfycbykPRnk68c1xVID43GU9H1imxWRR_oqvlLU3RzwMBe_ZMgKYJkvc-UltDk9pcXobuTj/exec',
-      DEFAULT_BOT_ID: '@247fcmtu',
-      CONDITION_PASSCODE: '1129'
+function showPopup({ type = "success", title = "", message = "", onClose = null } = {}) {
+  const isError = type === "error";
+  const icon = document.getElementById("popupIcon");
+  const btn = document.getElementById("popupBtn");
+  icon.textContent = isError ? "!" : "✓";
+  icon.classList.toggle("error", isError);
+  btn.classList.toggle("error", isError);
+  document.getElementById("popupTitle").textContent = title;
+  document.getElementById("popupMessage").textContent = message;
+  popupCloseCb = onClose;
+  document.getElementById("popupOverlay").classList.add("show");
+}
+
+let confirmResolver = null;
+
+function showConfirmCancel(item) {
+  const esc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  document.getElementById("confirmDetail").innerHTML =
+    `<div>👤 ${esc(item.inputName)}</div>` +
+    `<div>🎀 ${esc(item.activity)}</div>` +
+    `<div>🎁 ${esc(item.item)}</div>`;
+  document.getElementById("confirmOverlay").classList.add("show");
+  return new Promise(resolve => { confirmResolver = resolve; });
+}
+
+function resolveConfirm(result) {
+  document.getElementById("confirmOverlay").classList.remove("show");
+  const r = confirmResolver;
+  confirmResolver = null;
+  if (r) r(result);
+}
+
+function closePopup() {
+  document.getElementById("popupOverlay").classList.remove("show");
+  const cb = popupCloseCb;
+  popupCloseCb = null;
+  if (typeof cb === "function") cb();
+}
+
+// เบอร์โทรต้องขึ้นต้นด้วย 0 เสมอ: ถ้าพิมพ์เลขอื่นขึ้นก่อน ระบบเติม 0 นำหน้าให้
+function normalizePhoneInput(v) {
+  let d = String(v || '').replace(/[^0-9]/g, '');
+  if (d.length > 0 && d[0] !== '0') d = '0' + d;
+  return d.slice(0, 10);
+}
+
+function isValidPhone(p) {
+  return /^0\d{9}$/.test(String(p || ''));
+}
+
+function loadSavedUserInfo() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    if (saved.inputName) document.getElementById('inputName').value = saved.inputName;
+    if (saved.phone) document.getElementById('phone').value = normalizePhoneInput(saved.phone);
+  } catch (e) {}
+}
+
+function saveUserInfoLocally(inputName, phone) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ inputName, phone }));
+  } catch (e) {}
+}
+
+function setLineStatusText(msg, isError = false) {
+  const el = document.getElementById('lineNameDisplay');
+  if (!el) return;
+  el.style.color = isError ? "#dc2626" : "#d4af37";
+  el.innerText = msg;
+}
+
+// ทำความสะอาด query string ที่ LINE LIFF แนบมา เช่น liff.state, code, state, liffClientId
+// เพื่อให้เวลาเรียก liff.login() หรือ reload ไม่ติดพารามิเตอร์ OAuth เก่าซ้ำจน init ค้าง
+function getCleanRedirectUrl() {
+  try {
+    const url = new URL(window.location.href);
+    const paramsToStrip = ["code", "state", "liffClientId", "liffRedirectUri"];
+    paramsToStrip.forEach(k => url.searchParams.delete(k));
+    return url.toString();
+  } catch (e) {
+    return window.location.href.split("?")[0];
+  }
+}
+
+function formatLiffError(err) {
+  if (!err) return "Unknown error";
+  if (typeof err === "string") return err;
+  const code = err.code ? `[${err.code}] ` : "";
+  const msg = err.message || err.error || JSON.stringify(err);
+  return code + msg;
+}
+
+// ใช้ JSONP เป็นตัวสำรองอัตโนมัติหากเปิดใน LIFF WebView แล้ว fetch() ติด CORS หรือ redirect ของ Google Apps Script
+function fetchJsonp(urlWithParam, timeoutMs = 8000) {
+  return new Promise((resolve, reject) => {
+    const cbName = "vmoveCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+    const sep = urlWithParam.indexOf("?") >= 0 ? "&" : "?";
+    const script = document.createElement("script");
+    let finished = false;
+
+    const timer = setTimeout(() => {
+      if (finished) return;
+      finished = true;
+      cleanup();
+      reject(new Error("JSONP timeout"));
+    }, timeoutMs);
+
+    function cleanup() {
+      clearTimeout(timer);
+      try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+      if (script && script.parentNode) script.parentNode.removeChild(script);
+    }
+
+    window[cbName] = function (data) {
+      if (finished) return;
+      finished = true;
+      cleanup();
+      resolve(data);
     };
 
-    const LS_KEYS = {
-      LIFF_ID: 'vmove_liff_id',
-      BOT_ID: 'vmove_bot_id',
-      WEB_APP_URL: 'vmove_web_app_url',
-      DARK_MODE: 'vmove_dark_mode',
-      RULES: 'vmove_ticket_schedule_rules_v1'
+    script.src = `${urlWithParam}${sep}callback=${cbName}&_t=${Date.now()}`;
+    script.onerror = function () {
+      if (finished) return;
+      finished = true;
+      cleanup();
+      reject(new Error("JSONP script load error"));
     };
 
-    const THAI_MONTHS = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+    document.body.appendChild(script);
+  });
+}
 
-    const state = {
-      activeTab: 'chats',
-      darkMode: localStorage.getItem(LS_KEYS.DARK_MODE) === '1',
-      liffId: new URLSearchParams(location.search).get('liffId') || localStorage.getItem(LS_KEYS.LIFF_ID) || '',
-      botId: localStorage.getItem(LS_KEYS.BOT_ID) || CONFIG.DEFAULT_BOT_ID,
-      webAppUrl: localStorage.getItem(LS_KEYS.WEB_APP_URL) || CONFIG.DEFAULT_WEB_APP_URL,
-      liffReady: false,
-      liffProfile: null,
-      isLoading: false,
-      errorMsg: '',
-      customers: [],
-      completedRecords: {},
-      visibleRecords: {},
-      cancelledFormRecords: [],
-      syncedCancelledRecordIds: new Set(),
-      cancelRemainingCount: 0,
-      selectedUserId: null,
-      chatSearch: '',
-      chatFilter: 'ALL',
-      isBulkCopying: false,
-      isCancellingSync: false,
-      bookings: [],
-      bookingSearch: '',
-      bookingActivity: 'all',
-      bookingItem: 'all',
-      ticketPickups: [],
-      formActivities: [],
-      summaryStats: [],
-      summarySearch: '',
-      ticketShowReference: false,
-      ticketShowPickedUp: false,
-      ticketSearch: '',
-      refLookupQuery: '',
-      pickedUpBookingIds: new Set(),
-      scheduleRules: loadRules(),
-      condDraft: { editingId: null, activity: 'all', item: 'all', date: '', startTime: '06:00', endTime: '12:00' },
-      assign: { open: false, booking: null, isReissue: false, cardInput: '', nameInput: '', phoneInput: '', method: 'MANUAL', submitting: false, error: '' },
-      qrStream: null,
-      qrRafId: null
-    };
+async function requestGasGet(queryString) {
+  const fullUrl = `${GAS_URL}${queryString.startsWith("?") ? "" : "?"}${queryString}`;
+  try {
+    const res = await fetch(fullUrl, { cache: "no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    return await res.json();
+  } catch (fetchErr) {
+    return await fetchJsonp(fullUrl);
+  }
+}
 
-    function loadRules() {
-      try {
-        const raw = localStorage.getItem(LS_KEYS.RULES);
-        const arr = raw ? JSON.parse(raw) : [];
-        return Array.isArray(arr) ? arr : [];
-      } catch (_) { return []; }
-    }
-    function saveRules(rules) {
-      state.scheduleRules = rules;
-      localStorage.setItem(LS_KEYS.RULES, JSON.stringify(rules));
+async function init() {
+  loadSavedUserInfo();
+  loadActivities();
+
+  if (typeof liff === "undefined") {
+    setLineStatusText("⚠️ โหลด LIFF SDK ไม่สำเร็จ (ตรวจการเชื่อมต่ออินเทอร์เน็ต)", true);
+    return;
+  }
+
+  try {
+    // ใส่ timeout กันกรณี LIFF WebView ค้างบนบางเครื่อง
+    await Promise.race([
+      liff.init({ liffId: LIFF_ID }),
+      new Promise((_, reject) => setTimeout(() => reject(new Error("liff.init timeout")), 10000))
+    ]);
+
+    if (!liff.isLoggedIn()) {
+      setLineStatusText("กำลังเข้าสู่ระบบ LINE...", false);
+      liff.login({ redirectUri: getCleanRedirectUrl() });
+      return;
     }
 
-    function esc(s) {
-      return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
-    }
-
-    let toastTimer = null;
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
-    }
-
-    function normalizePhone(p) {
-      const clean = String(p || '').trim().replace(/^'+/, '');
-      const d = clean.replace(/\D/g, '');
-      if (d.length === 9 && !d.startsWith('0')) return '0' + d;
-      if (d.length > 0 && clean.split('').every(c => /\d|'/.test(c))) return d;
-      return clean || '-';
-    }
-    function normalizeDigitsPhone(p) {
-      const d = String(p || '').replace(/^'+/, '').replace(/\D/g, '');
-      return (d.length === 9 && !d.startsWith('0')) ? '0' + d : d;
-    }
-    function normalizePersonName(s) {
-      return String(s || '').trim().replace(/\s+/g, ' ').toLowerCase();
-    }
-    function formatPhoneForSheet(p) {
-      const clean = String(p || '').trim().replace(/^'+/, '');
-      const d = clean.replace(/\D/g, '');
-      if (!clean || clean === '-') return '';
-      if (clean.startsWith('0')) return "'" + clean;
-      if (d.length === 9) return "'0" + d;
-      return clean;
-    }
-    function randomKey8() {
-      const chars = 'abcdef0123456789';
-      let out = '';
-      for (let i = 0; i < 8; i++) out += chars[Math.floor(Math.random() * chars.length)];
-      return out;
-    }
-    function nowStamp() {
-      const d = new Date();
-      const pad = n => String(n).padStart(2, '0');
-      return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
-    }
-
-    // ---- Date & Schedule Helpers ----
-    function formatThaiDateFromDate(d) {
-      const y = d.getFullYear();
-      const ty = y < 2400 ? y + 543 : y;
-      return `${d.getDate()} ${THAI_MONTHS[d.getMonth()]} ${ty}`;
-    }
-    function todayThaiDate() { return formatThaiDateFromDate(new Date()); }
-    function tomorrowThaiDate() {
-      const d = new Date();
-      d.setDate(d.getDate() + 1);
-      return formatThaiDateFromDate(d);
-    }
-    function currentHHmm() {
-      const d = new Date();
-      return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
-    }
-    function formatThaiFullDate(raw) {
-      const s = String(raw || '').trim();
-      if (!s || s === '-') return '-';
-      let y = -1, m = -1, day = -1;
-      if (s.includes('Date')) {
-        const nums = (s.match(/\d+/g) || []).map(Number);
-        if (nums.length >= 3) { y = nums[0]; m = nums[1]; day = nums[2]; }
-      } else if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(s)) {
-        const p = s.split('-').map(Number);
-        y = p[0]; m = p[1] - 1; day = p[2];
+    try {
+      profile = await liff.getProfile();
+    } catch (profErr) {
+      // สำรองจาก ID Token หาก getProfile() ติดสิทธิ์บางเครื่อง
+      const decoded = typeof liff.getDecodedIDToken === "function" ? liff.getDecodedIDToken() : null;
+      if (decoded) {
+        profile = {
+          userId: decoded.sub || "",
+          displayName: decoded.name || "",
+          pictureUrl: decoded.picture || ""
+        };
       } else {
-        const p = s.split('/');
-        if (p.length === 3) { day = parseInt(p[0], 10); m = parseInt(p[1], 10) - 1; y = parseInt(p[2], 10); }
+        throw profErr;
       }
-      if (day <= 0 || m < 0 || m > 11 || y <= 0) return s;
-      const ty = y < 2400 ? y + 543 : y;
-      return `${day} ${THAI_MONTHS[m]} ${ty}`;
-    }
-    function parseDateComponents(raw) {
-      const s = String(raw || '').trim();
-      if (!s || s === '-' || s === 'all') return null;
-      const mIdx = THAI_MONTHS.findIndex(m => s.includes(m));
-      if (mIdx >= 0) {
-        const nums = (s.match(/\d+/g) || []).map(Number);
-        if (nums.length >= 2) {
-          const rawY = nums[nums.length - 1];
-          return `${nums[0]}-${mIdx + 1}-${rawY >= 2400 ? rawY - 543 : rawY}`;
-        }
-      }
-      const iso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
-      if (iso) {
-        const y = +iso[1];
-        return `${+iso[3]}-${+iso[2]}-${y >= 2400 ? y - 543 : y}`;
-      }
-      const parts = s.split(/[\/-]/);
-      if (parts.length === 3) {
-        const d = parseInt(parts[0], 10), mo = parseInt(parts[1], 10), ry = parseInt(parts[2], 10);
-        if (d >= 1 && d <= 31 && mo >= 1 && mo <= 12 && !isNaN(ry)) {
-          return `${d}-${mo}-${ry >= 2400 ? ry - 543 : ry}`;
-        }
-      }
-      return null;
-    }
-    function datesMatch(a, b) {
-      const x = String(a || '').trim(), y = String(b || '').trim();
-      if (x === 'all' || y === 'all') return true;
-      if (x.toLowerCase() === y.toLowerCase()) return true;
-      const cx = parseDateComponents(x), cy = parseDateComponents(y);
-      return !!(cx && cy && cx === cy);
-    }
-    function parseMinutesOfDay(raw) {
-      const s = String(raw || '').trim().replace('.', ':');
-      const m = s.match(/(\d{1,2})\s*:\s*(\d{1,2})/);
-      if (!m) return null;
-      const h = +m[1], min = +m[2];
-      if (h < 0 || h > 23 || min < 0 || min > 59) return null;
-      return h * 60 + min;
-    }
-    function parseTimeRange(raw) {
-      const s = String(raw || '').trim().replace(/\./g, ':');
-      const ms = [...s.matchAll(/(\d{1,2})\s*:\s*(\d{1,2})/g)];
-      if (ms.length >= 2) {
-        const h1 = +ms[0][1], m1 = +ms[0][2], h2 = +ms[1][1], m2 = +ms[1][2];
-        if (h1 <= 23 && m1 <= 59 && h2 <= 23 && m2 <= 59) {
-          const pad = n => String(n).padStart(2, '0');
-          return [`${pad(h1)}:${pad(m1)}`, `${pad(h2)}:${pad(m2)}`];
-        }
-      }
-      return null;
-    }
-    function isRuleActiveNow(rule) {
-      if (!rule || !rule.isEnabled) return false;
-      const today = todayThaiDate();
-      if (rule.date && rule.date !== 'all' && !datesMatch(rule.date, today)) return false;
-      const now = new Date();
-      const nowMin = now.getHours() * 60 + now.getMinutes();
-      const sMin = parseMinutesOfDay(rule.displayStartTime) ?? 0;
-      const eMin = parseMinutesOfDay(rule.displayEndTime) ?? (23 * 60 + 59);
-      return sMin <= eMin ? (nowMin >= sMin && nowMin <= eMin) : (nowMin >= sMin || nowMin <= eMin);
-    }
-    function ruleMatchesBooking(rule, b) {
-      const actOk = !rule.activity || rule.activity === 'all' || b.activity.trim().toLowerCase() === rule.activity.trim().toLowerCase();
-      const itemOk = !rule.item || rule.item === 'all' || b.item.trim().toLowerCase() === rule.item.trim().toLowerCase();
-      return actOk && itemOk;
     }
 
-    // ---- Google Sheets GViz Helpers ----
-    function cellStr(cell) {
-      if (!cell || cell.v === null || cell.v === undefined) return '';
-      if (typeof cell.v === 'number') return Number.isInteger(cell.v) ? String(cell.v) : String(cell.v);
-      return String(cell.v);
-    }
-    function cellFormattedOrStr(cell) {
-      if (!cell) return '';
-      const f = String(cell.f || '').trim();
-      const raw = cellStr(cell).trim();
-      return (f && !raw.startsWith('Date(')) ? f : (raw || f);
-    }
-    function cellTimeOrStr(cell) {
-      if (!cell) return '';
-      const f = String(cell.f || '').trim();
-      if (f) return f;
-      const raw = cellStr(cell).trim();
-      if (raw.startsWith('Date(')) {
-        const nums = (raw.match(/\d+/g) || []).map(Number);
-        if (nums.length >= 5) return String(nums[3]).padStart(2, '0') + ':' + String(nums[4]).padStart(2, '0');
-      }
-      return raw;
-    }
-    function cellInt(cell, def = 0) {
-      if (!cell || cell.v === null || cell.v === undefined) return def;
-      if (typeof cell.v === 'number') return Math.trunc(cell.v);
-      const n = parseInt(String(cell.v), 10);
-      return isNaN(n) ? def : n;
-    }
-    async function fetchGviz(sheetId, sheetName) {
-      const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(sheetName)}&_=${Date.now()}`;
-      const res = await fetch(url);
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const text = await res.text();
-      const start = text.indexOf('{'), end = text.lastIndexOf('}');
-      if (start < 0 || end <= start) throw new Error('ข้อมูล Google Sheet ไม่ถูกต้อง');
-      return JSON.parse(text.slice(start, end + 1));
+    if (profile && profile.displayName) {
+      setLineStatusText("สวัสดี " + profile.displayName, false);
+    } else {
+      setLineStatusText("เชื่อมต่อ LINE แล้ว", false);
     }
 
-    async function fetchFormData() {
-      const json = await fetchGviz(CONFIG.CRM_SHEET_ID, CONFIG.CRM_SHEET_NAME);
-      const table = json.table || {};
-      const rows = table.rows || [], cols = table.cols || [];
-      const rawItems = [], cancelledFormItems = [];
+    const params = new URLSearchParams(window.location.search);
+    const liffState = params.get("liff.state") || "";
+    if (params.get("mode") === "cancel" || liffState.indexOf("mode=cancel") >= 0) {
+      switchTab("cancel");
+    } else if (isCancelTabOpen()) {
+      loadMyBookings();
+    }
+  } catch (error) {
+    console.error("LIFF init/getProfile error:", error);
+    setLineStatusText("⚠️ ดึงข้อมูล LINE ไม่ได้: " + formatLiffError(error), true);
+    if (isCancelTabOpen()) loadMyBookings();
+  }
+}
 
-      rows.forEach((rowObj, idx) => {
-        const cells = rowObj.c || [];
-        const sheetRow = idx + 2;
-        const valAt = i => (i < cols.length && cells[i]) ? cellStr(cells[i]) : '';
-        const userId = valAt(1);
-        const displayName = valAt(2).trim() || '-';
-        const inputName = valAt(4).trim() || '-';
-        const amount = (5 < cols.length && cells[5]) ? cellInt(cells[5], 1) : 1;
-        const activity = valAt(6).trim() || '-';
-        const item = valAt(7).trim() || '-';
-        const travelTime = valAt(8).trim() || '-';
-        const sentStatus = valAt(9);
-        const phone2 = valAt(10).trim() || '-';
-        const idChatOA = valAt(11);
-        const rawPic = valAt(12).trim();
-        const profileImageUrl = rawPic === '-' ? '' : rawPic;
+function isCancelTabOpen() {
+  return document.getElementById("cancelSection").style.display !== "none";
+}
 
-        const identifier = (userId || (displayName !== '-' ? displayName : inputName)).trim();
-        const hasIdentity = identifier && identifier !== '-';
-        const rec = {
-          sheetRow, recordId: `${identifier}-${sheetRow}`, userId: identifier,
-          displayName, inputName, amount, activity, item, travelTime,
-          sentStatus: sentStatus.trim(), phone2, idChatOA, profileImageUrl
-        };
-        if (rec.sentStatus === 'ยกเลิกแล้ว' && (hasIdentity || inputName !== '-')) {
-          cancelledFormItems.push(rec);
-        }
-        if ((userId || displayName !== '-') && idChatOA) {
-          rawItems.push(rec);
-        }
+function switchTab(tab) {
+  const isBook = tab === "book";
+  document.getElementById("tabBook").classList.toggle("active", isBook);
+  document.getElementById("tabCancel").classList.toggle("active", !isBook);
+  document.getElementById("bookSection").style.display = isBook ? "block" : "none";
+  document.getElementById("cancelSection").style.display = isBook ? "none" : "block";
+
+  if (!isBook) {
+    loadMyBookings();
+  }
+}
+
+async function loadActivities() {
+  try {
+    const rawJson = await requestGasGet("?mode=activity");
+    const list = Array.isArray(rawJson) ? rawJson : (Array.isArray(rawJson && rawJson.data) ? rawJson.data : []);
+
+    if (list.length > 0) {
+      activities = list.map(row => ({
+        activity: String(row.activity || "").trim(),
+        item: String(row.item || "").trim(),
+        travelTime: String(row.travelTime || "13.30 น.").trim()
+      })).filter(r => r.activity && r.item);
+    }
+
+    if (activities.length === 0) {
+      activities = [
+        { activity: "จุดประทีป", item: "9 ม.ค. คลองบางนางแท่น", travelTime: "13.30 น." },
+        { activity: "ตักบาตรพระ", item: "10 ม.ค. ลานธรรม", travelTime: "06.30 น." }
+      ];
+    }
+
+    renderActivityOptions();
+  } catch (error) {
+    console.error("Error loading activities:", error);
+    activities = [
+      { activity: "จุดประทีป", item: "9 ม.ค. คลองบางนางแท่น", travelTime: "13.30 น." },
+      { activity: "ตักบาตรพระ", item: "10 ม.ค. ลานธรรม", travelTime: "06.30 น." }
+    ];
+    renderActivityOptions();
+  }
+}
+
+function renderActivityOptions() {
+  const sel = document.getElementById("activity");
+  const actSet = [...new Set(activities.map(a => a.activity))];
+  while (sel.options.length > 1) sel.remove(1);
+  actSet.forEach(a => {
+    const o = document.createElement("option");
+    o.value = o.textContent = a;
+    sel.appendChild(o);
+  });
+}
+
+function updateItems() {
+  const act = document.getElementById("activity").value;
+  const itemSel = document.getElementById("item");
+  while (itemSel.options.length > 1) itemSel.remove(1);
+  if (!act) return;
+
+  activities.filter(a => a.activity === act).forEach(a => {
+    const o = document.createElement("option");
+    o.value = a.item;
+    o.textContent = a.item;
+    itemSel.appendChild(o);
+  });
+}
+
+function checkButtons() {
+  const inputName = document.getElementById('inputName').value.trim();
+  const phone = document.getElementById('phone').value;
+  const activity = document.getElementById('activity').value;
+  const item = document.getElementById('item').value;
+
+  const hasValidPerson = inputName && isValidPhone(phone);
+  const hasCurrentSelection = activity && item;
+
+  document.getElementById("addItemBtn").disabled = !(hasValidPerson && hasCurrentSelection);
+  // ต้องกด "เพิ่มลงรายการ" ก่อนเสมอ (แม้ส่งคนเดียว) จึงจะบันทึกได้
+  // และถ้าเลือกกิจกรรม+รายการค้างไว้ ต้องกดเพิ่มลงรายการก่อน จึงจะบันทึกได้
+  document.getElementById("saveBtn").disabled = allEntries.length === 0 || !!hasCurrentSelection;
+  document.getElementById("addHint").style.display = hasCurrentSelection ? "block" : "none";
+}
+
+function clearPersonInputs() {
+  document.getElementById('inputName').value = '';
+  document.getElementById('phone').value = '';
+  document.getElementById('activity').selectedIndex = 0;
+  document.getElementById('item').innerHTML = '<option value="">-- เลือกรายการ --</option>';
+  document.getElementById('inputName').focus();
+  checkButtons();
+}
+
+function addItemToList() {
+  const inputName = document.getElementById('inputName').value.trim();
+  const phone = document.getElementById('phone').value.trim();
+  const activity = document.getElementById('activity').value;
+  const item = document.getElementById('item').value;
+  if (!inputName || !isValidPhone(phone) || !activity || !item) return;
+
+  const travelTime = activities.find(a => a.activity === activity && a.item === item)?.travelTime || "13.30 น.";
+
+  const isDuplicate = allEntries.some(
+    x => x.inputName === inputName && x.phone === phone && x.activity === activity && x.item === item
+  );
+  if (isDuplicate) {
+    alert("รายชื่อและกิจกรรมนี้ถูกเพิ่มไว้แล้วครับ");
+    return;
+  }
+
+  allEntries.push({ inputName, phone, activity, item, travelTime });
+  saveUserInfoLocally(inputName, phone);
+
+  // เพิ่มแล้วให้เลือกกิจกรรม/รายการใหม่ เหมือนเข้าหน้าเว็บครั้งแรก
+  document.getElementById('activity').selectedIndex = 0;
+  document.getElementById('item').innerHTML = '<option value="">-- เลือกรายการ --</option>';
+  renderCart();
+  checkButtons();
+}
+
+function removeEntry(index) {
+  allEntries.splice(index, 1);
+  renderCart();
+  checkButtons();
+}
+
+function groupEntriesByPerson(entries) {
+  const map = new Map();
+  entries.forEach((entry, idx) => {
+    const key = `${entry.inputName}__${entry.phone}`;
+    if (!map.has(key)) {
+      map.set(key, {
+        inputName: entry.inputName,
+        phone: entry.phone,
+        items: []
       });
+    }
+    map.get(key).items.push({ ...entry, originalIndex: idx });
+  });
+  return Array.from(map.values());
+}
 
-      const grouped = new Map(), lastRowMap = {}, completed = {}, visible = {};
-      rawItems.forEach(r => {
-        if (!grouped.has(r.userId)) grouped.set(r.userId, []);
-        grouped.get(r.userId).push(r);
-        lastRowMap[r.userId] = Math.max(lastRowMap[r.userId] || 0, r.sheetRow);
-        if (r.sentStatus === 'ส่งข้อความแล้ว') { completed[r.recordId] = true; visible[r.recordId] = false; }
-        else if (r.sentStatus === 'ยกเลิกแล้ว') { visible[r.recordId] = false; }
-        else { visible[r.recordId] = true; }
+function renderCart() {
+  const cartBox = document.getElementById('cartBox');
+  const cartList = document.getElementById('cartList');
+  const cartCount = document.getElementById('cartCount');
+
+  if (allEntries.length === 0) {
+    cartBox.style.display = "none";
+    return;
+  }
+
+  const grouped = groupEntriesByPerson(allEntries);
+  cartBox.style.display = "block";
+  cartCount.innerText = `${grouped.length} คน / ${allEntries.length} รายการ`;
+
+  cartList.innerHTML = grouped.map((person, pIdx) => `
+    <div class="person-group">
+      <div class="person-group-title">
+        👤 ${pIdx + 1}. ${person.inputName} (${person.phone})
+      </div>
+      ${person.items.map(it => `
+        <div class="cart-subitem">
+          <div>• 🎀 ${it.activity} — 🎁 ${it.item} (🚌 ${it.travelTime})</div>
+          <button type="button" class="btn-remove" onclick="removeEntry(${it.originalIndex})">ลบ</button>
+        </div>
+      `).join("")}
+    </div>
+  `).join("");
+}
+
+function buildPersonMessage(person) {
+  const totalItems = person.items.length;
+
+  const activityMap = new Map();
+  person.items.forEach(entry => {
+    if (!activityMap.has(entry.activity)) {
+      activityMap.set(entry.activity, {
+        activity: entry.activity,
+        travelTime: entry.travelTime,
+        subItems: []
       });
-
-      const customers = [...grouped.entries()].map(([uid, list]) => {
-        const sorted = [...list].sort((a, b) => b.sheetRow - a.sheetRow);
-        const first = sorted[0];
-        const pic = (sorted.find(x => /^https?:/i.test(x.profileImageUrl)) || {}).profileImageUrl || '';
-        return {
-          userId: uid,
-          displayName: first.displayName !== '-' ? first.displayName : (first.inputName || uid),
-          inputName: first.inputName,
-          allRecords: sorted,
-          lastRowIndex: lastRowMap[uid] || first.sheetRow,
-          profileImageUrl: pic
-        };
-      }).sort((a, b) => b.lastRowIndex - a.lastRowIndex);
-
-      state.customers = customers;
-      state.completedRecords = completed;
-      state.visibleRecords = visible;
-      state.cancelledFormRecords = cancelledFormItems.sort((a, b) => b.sheetRow - a.sheetRow);
-      if (!state.selectedUserId || !customers.some(c => c.userId === state.selectedUserId)) {
-        state.selectedUserId = customers[0] ? customers[0].userId : null;
-      }
     }
+    activityMap.get(entry.activity).subItems.push(entry.item);
+  });
 
-    async function fetchBookings() {
-      const json = await fetchGviz(CONFIG.STATS_SHEET_ID, CONFIG.BOOKING_SHEET_NAME);
-      const table = json.table || {};
-      const cols = table.cols || [], rows = table.rows || [];
-      const hasColLabels = cols.some(c => String(c.label || '').trim());
-      const rowOffset = hasColLabels ? 2 : 1;
-      const out = [];
-      rows.forEach((rowObj, idx) => {
-        const c = rowObj.c || [];
-        const idCode = cellFormattedOrStr(c[0]) || '-';
-        const rawDate = cellStr(c[1]) || (c[1] && c[1].f ? c[1].f : '') || '-';
-        const colCCardNumber = cellFormattedOrStr(c[2]);
-        const name = cellStr(c[3]) || '-';
-        const activity = cellStr(c[4]) || '-';
-        const item = cellStr(c[6]) || '-';
-        const amount = cellInt(c[7], 0);
-        const phone = cellFormattedOrStr(c[8]) || '-';
-        const colKStatus = cellStr(c[10]).trim();
-        const departure = cellTimeOrStr(c[14]) || '-';
-        if (name !== '-' && amount > 0) {
-          out.push({
-            id: idx, sheetRow: idx + rowOffset, idCode, colCCardNumber, colKStatus,
-            date: formatThaiFullDate(rawDate), name, activity, item, amount, phone, departure
-          });
-        }
-      });
-      state.bookings = out.reverse();
-    }
+  const activityGroups = Array.from(activityMap.values());
+  const hasMultipleActivities = activityGroups.length > 1;
 
-    async function fetchData2Pickups() {
-      try {
-        const json = await fetchGviz(CONFIG.DATA2_SHEET_ID, CONFIG.DATA2_SHEET_NAME);
-        const table = json.table || {};
-        const cols = table.cols || [], rows = table.rows || [];
-        if (!rows.length) { state.ticketPickups = []; return; }
+  const headerLines = [
+    `✨รายละเอียดร่วมกิจกรรม${totalItems > 1 ? ` (${totalItems} รายการ)` : ""}`,
+    `👤 ${person.inputName}`,
+    `📱 ${person.phone}`,
+    ""
+  ];
 
-        const colLabels = cols.map(c => String(c.label || '').trim());
-        const hasLabels = colLabels.some(Boolean);
-        let headers = [], startIdx = 0;
-        if (hasLabels) { headers = colLabels; }
-        else {
-          const r0 = (rows[0].c || []).map(cell => cellStr(cell).trim());
-          const looks = r0.some(v => /key|ชื่อ|เลข|เบอร์|บัตร|name|phone|id/i.test(v));
-          if (looks) { headers = r0; startIdx = 1; }
-        }
-        const findCol = (...kws) => headers.findIndex(h => kws.some(k => h.toLowerCase().includes(k.toLowerCase())));
-        const keyI = findCol('key', 'คีย์');
-        const codeI = findCol('เลขบัตร', 'qr', 'รหัส', 'code', 'id', 'card', 'เลข');
-        const nameI = findCol('ชื่อ', 'name', 'ผู้จอง', 'ผู้รับ');
-        const phoneI = findCol('เบอร์', 'โทร', 'phone', 'tel');
-        const actI = findCol('กิจกรรม', 'activity');
-        const itemI = findCol('รายการ', 'item');
-        const dateI = findCol('วันที่', 'date', 'วัน');
-        const timeI = findCol('ออก', 'เวลา', 'time', 'รอบ');
-        const amtI = findCol('จำนวน', 'ที่นั่ง', 'amount', 'qty');
-        const methodI = findCol('วิธี', 'method', 'สแกน', 'scan');
-        const statusI = findCol('สถานะ', 'status');
-        const noteI = findCol('หมายเหตุ', 'note', 'ไม่มีบัตร');
-        const tsI = findCol('timestamp', 'ประทับเวลา', 'เวลาบันทึก', 'created');
+  const activityLines = activityGroups.map((group, idx) => {
+    const prefix = hasMultipleActivities ? `${idx + 1}. ` : "";
+    const indent = hasMultipleActivities ? "   " : "";
+    const subItemLines = group.subItems.map(sub => `${indent}🎁 ${sub}`);
 
-        const out = [];
-        for (let idx = startIdx; idx < rows.length; idx++) {
-          const cells = rows[idx].c || [];
-          const readAt = (ci, fb, mode) => {
-            const t = ci >= 0 ? ci : fb;
-            if (t < 0 || t >= cells.length) return '';
-            const cell = cells[t];
-            if (mode === 'date') return formatThaiFullDate(cellStr(cell) || (cell && cell.f ? cell.f : ''));
-            if (mode === 'time') return cellTimeOrStr(cell);
-            return cellFormattedOrStr(cell);
-          };
-          const key = readAt(keyI, 0);
-          const code = readAt(codeI, 1);
-          const name = readAt(nameI, 2);
-          const phone = normalizePhone(readAt(phoneI, 3));
-          const activity = readAt(actI, -1) || '-';
-          const item = readAt(itemI, -1) || '-';
-          const date = readAt(dateI, -1, 'date') || '-';
-          const time = readAt(timeI, -1, 'time') || '-';
-          const amount = (amtI >= 0 && amtI < cells.length) ? Math.max(1, cellInt(cells[amtI], 1)) : 1;
-          const method = readAt(methodI, -1) || '-';
-          const status = readAt(statusI, -1) || 'มีเลขบัตร';
-          const note = readAt(noteI, -1);
-          const timestamp = readAt(tsI, -1, 'time');
-          if (code || name || phone !== '-') {
-            out.push({ sheetRow: idx + 2, key, code: code || '-', name: name || '-', activity, item, date, time, phone, amount, method, status, note, timestamp });
-          }
-        }
-        state.ticketPickups = out.reverse();
-      } catch (_) { state.ticketPickups = []; }
-    }
+    return [
+      `${prefix}🎀 ${group.activity}`,
+      ...subItemLines,
+      `${indent}🚌 ออกเดินทางเวลา: ${group.travelTime}`
+    ].join("\n");
+  });
 
-    async function fetchFormActivities() {
-      try {
-        const json = await fetchGviz(CONFIG.STATS_SHEET_ID, CONFIG.FORM_ACTIVITY_SHEET);
-        const table = json.table || {};
-        const cols = table.cols || [], rows = table.rows || [];
-        if (!rows.length) { state.formActivities = []; return; }
+  return [...headerLines, activityLines.join("\n")].join("\n");
+}
 
-        const colLabels = cols.map(c => String(c.label || '').trim());
-        const hasLabels = colLabels.some(Boolean);
-        let headers = [], startIdx = 0;
-        if (hasLabels) { headers = colLabels; }
-        else {
-          const r0 = (rows[0].c || []).map(cell => cellStr(cell).trim());
-          const looks = r0.some(v => /กิจกรรม|รายการ|วันที่|เวลา|activity|item|date/i.test(v));
-          if (looks) { headers = r0; startIdx = 1; }
-        }
-        const findCol = (...kws) => headers.findIndex(h => kws.some(k => h.toLowerCase().includes(k.toLowerCase())));
-        const actI = findCol('กิจกรรม', 'activity');
-        const itemI = findCol('รายการ', 'item', 'ประเภท');
-        const dateI = findCol('วันที่', 'date', 'วัน');
-        const timeI = findCol('เวลาออก', 'ช่วงเวลา', 'เวลา', 'รอบ', 'รถออก', 'time');
-        const rowOffset = hasLabels ? 2 : 1;
+async function submitAll() {
+  const btn = document.getElementById('saveBtn');
+  btn.disabled = true;
+  btn.textContent = "⌛ กำลังบันทึกและส่งข้อความ...";
 
-        const out = [];
-        for (let idx = startIdx; idx < rows.length; idx++) {
-          const cells = rows[idx].c || [];
-          const col0 = cellFormattedOrStr(cells[0]);
-          const looksLikeKey = col0.length <= 10 && /^[a-zA-Z0-9_-]+$/.test(col0) && cols.length >= 3 && cellFormattedOrStr(cells[1]);
-          const readAt = (ci, fb, mode) => {
-            const t = ci >= 0 ? ci : fb;
-            if (t < 0 || t >= cells.length) return '';
-            const cell = cells[t];
-            if (mode === 'date') return formatThaiFullDate(cellStr(cell) || (cell && cell.f ? cell.f : ''));
-            if (mode === 'time') return cellTimeOrStr(cell);
-            return cellFormattedOrStr(cell);
-          };
-          const activity = readAt(actI, looksLikeKey ? 1 : 0).trim();
-          const item = readAt(itemI, looksLikeKey ? 2 : 1).trim();
-          const date = readAt(dateI, looksLikeKey ? 3 : 2, 'date').trim();
-          const time = readAt(timeI, looksLikeKey ? 4 : 3, 'time').trim();
-          if (activity && activity !== '-' && activity !== 'กิจกรรม') {
-            out.push({
-              sheetRow: idx + rowOffset,
-              activity, item: item || '-',
-              date: date === '-' ? '' : date,
-              time: time === '-' ? '' : time
-            });
-          }
-        }
-        state.formActivities = out;
-      } catch (_) { state.formActivities = []; }
-    }
+  if (allEntries.length === 0) {
+    btn.textContent = "🚀 บันทึกและส่งเข้า LINE";
+    checkButtons();
+    return;
+  }
 
-    async function fetchSummaryStats() {
-      const json = await fetchGviz(CONFIG.STATS_SHEET_ID, CONFIG.SUMMARY_SHEET_NAME);
-      const rows = (json.table && json.table.rows) || [];
-      const out = [];
-      rows.forEach(r => {
-        const c = r.c || [];
-        const act = cellStr(c[1]) || '-';
-        if (act === 'กิจกรรม' || act === '-') return;
-        out.push({
-          key: cellStr(c[0]) || '-', activity: act, item: cellStr(c[2]) || '-',
-          amount: cellInt(c[3], 0), cancel: cellInt(c[4], 0), current: cellInt(c[5], 0), ticket: cellInt(c[6], 0)
-        });
-      });
-      state.summaryStats = out;
-    }
+  const groupedPeople = groupEntriesByPerson(allEntries);
+  const messagesPerPerson = groupedPeople.map(person => buildPersonMessage(person));
 
-    async function refreshAll(silent) {
-      if (state.isLoading) return;
-      state.isLoading = true;
-      state.errorMsg = '';
-      document.getElementById('refreshIcon').classList.add('animate-spin');
-      document.getElementById('errorBanner').classList.add('hidden');
-      try {
-        await Promise.all([fetchFormData(), fetchBookings(), fetchData2Pickups(), fetchFormActivities(), fetchSummaryStats()]);
-        renderAll();
-        if (!silent) showToast('อัปเดตข้อมูลล่าสุดแล้ว ✨');
-      } catch (e) {
-        state.errorMsg = e.message || 'ไม่สามารถเชื่อมต่อ Google Sheets ได้';
-        document.getElementById('errorBannerText').textContent = state.errorMsg;
-        document.getElementById('errorBanner').classList.remove('hidden');
-      } finally {
-        state.isLoading = false;
-        document.getElementById('refreshIcon').classList.remove('animate-spin');
-      }
-    }
+  try {
+    for (const entry of allEntries) {
+      const payload = {
+        userId: profile.userId || "guest",
+        displayName: profile.displayName || "guest",
+        inputName: entry.inputName,
+        phone: entry.phone,
+        activity: entry.activity,
+        item: entry.item,
+        travelTime: entry.travelTime
+      };
 
-    async function postToAppsScript(payload) {
-      const url = (state.webAppUrl || CONFIG.DEFAULT_WEB_APP_URL).trim();
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      await fetch(GAS_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain" },
         body: JSON.stringify(payload)
       });
-      const text = (await res.text()).trim();
-      if (text.startsWith('<')) {
-        throw new Error(text.includes('ServiceLogin')
-          ? "ยังไม่ได้เปิดสิทธิ์เข้าถึงเป็น 'ทุกคน (Anyone)' ใน Apps Script"
-          : 'ระบบปลายทางยังไม่รองรับคำสั่งนี้ (กรุณา Deploy เวอร์ชันใหม่)');
-      }
-      if (text) {
-        try {
-          const json = JSON.parse(text);
-          if (json.ok === false) throw new Error(json.error || 'ดำเนินการไม่สำเร็จ');
-          return json;
-        } catch (err) {
-          if (err instanceof SyntaxError) return { ok: true, raw: text };
-          throw err;
-        }
-      }
-      return { ok: true };
-    }
-    // ---- App Helpers & Booking Matching ----
-    function hasNumericCard(colC) {
-      const t = String(colC || '').trim();
-      return t && t !== '-' && /\d/.test(t) && /^[\d\s-]+$/.test(t);
-    }
-    function isBookingPickedUp(b) {
-      return state.pickedUpBookingIds.has(b.id) || /รับตั๋วรถ|รับบัตร/.test(b.colKStatus || '');
-    }
-    function findReferenceCardInData2(b) {
-      const bName = normalizePersonName(b.name);
-      const bPhone = normalizeDigitsPhone(b.phone);
-      const hit = state.ticketPickups.find(p => {
-        const pName = normalizePersonName(p.name);
-        const pPhone = normalizeDigitsPhone(p.phone);
-        const nameOk = bName && bName !== '-' && pName === bName;
-        const phoneOk = bPhone.length >= 6 && pPhone === bPhone;
-        return (nameOk || phoneOk) && p.code && p.code !== '-';
-      });
-      return hit ? hit.code : null;
-    }
-    function findBookingForData2Pickup(p) {
-      const pName = normalizePersonName(p.name);
-      const pPhone = normalizeDigitsPhone(p.phone);
-      if ((!pName || pName === '-') && pPhone.length < 6) return null;
-      const matches = b => {
-        const bn = normalizePersonName(b.name), bp = normalizeDigitsPhone(b.phone);
-        return (pName && pName !== '-' && bn === pName) || (pPhone.length >= 6 && bp === pPhone);
-      };
-      const activeRules = state.scheduleRules.filter(isRuleActiveNow);
-      const strict = activeRules.length ? state.bookings.filter(b => activeRules.some(r => ruleMatchesBooking(r, b)) && matches(b)) : [];
-      if (strict.length) return strict.find(b => !isBookingPickedUp(b)) || strict[0];
-      const all = state.bookings.filter(matches);
-      return all.find(b => !isBookingPickedUp(b)) || all[0] || null;
-    }
-    function findChatDisplayNameForBooking(b) {
-      const bPhone = normalizeDigitsPhone(b.phone);
-      const bName = normalizePersonName(b.name);
-      for (const c of state.customers) {
-        for (const r of c.allRecords) {
-          const rPhone = normalizeDigitsPhone(r.phone2);
-          const rName = normalizePersonName(r.inputName);
-          if ((bPhone.length >= 6 && rPhone === bPhone) || (bName && bName !== '-' && rName === bName)) {
-            return c.displayName;
-          }
-        }
-      }
-      return '';
-    }
-    function findMatchingActiveBookingInData1(rec) {
-      const rName = normalizePersonName(rec.inputName);
-      const rAct = normalizePersonName(rec.activity);
-      const rItem = normalizePersonName(rec.item);
-      if (!rName || rName === '-') return null;
-      const rPhone = normalizeDigitsPhone(rec.phone2);
-      return state.bookings.find(b => {
-        if ((b.amount || 0) <= 0) return false;
-        const bName = normalizePersonName(b.name);
-        const bAct = normalizePersonName(b.activity);
-        const bItem = normalizePersonName(b.item);
-        if (bName !== rName || bAct !== rAct || bItem !== rItem) return false;
-        const bPhone = normalizeDigitsPhone(b.phone);
-        return rPhone.length < 6 || bPhone.length < 6 || rPhone === bPhone;
-      }) || null;
-    }
-    function needsData1CancelSync(rec) {
-      return !state.syncedCancelledRecordIds.has(rec.recordId) && findMatchingActiveBookingInData1(rec) !== null;
-    }
-    function getPendingData1CancelRecords() {
-      return (state.cancelledFormRecords || []).filter(needsData1CancelSync);
-    }
-    function buildConfirmationMessage(r) {
-      const phone = normalizePhone(r.phone2);
-      return `🐱✨ ยืนยันการจองกิจกรรม\n👤 คุณ${r.inputName}\n🎀 กิจกรรม: ${r.activity}\n🎁 รายการ: ${r.item}\n📱 เบอร์โทร: ${phone}\n🚌 ออกเดินทางเวลา: ${r.travelTime}\n⏰ กรุณามาก่อนเวลาออกเดินทางอย่างน้อย 30 นาทีนะคะ\n📍 จุดขึ้นรถบัส: วิหารคด 1 เสา B2\n\n🐾 หากติดธุระไม่สะดวกไปร่วมกิจกรรม กรุณาแจ้งยกเลิกล่วงหน้าอย่างน้อย 30 นาทีน้า 💕`;
-    }
-    function buildLineChatUrl(idChatOA) {
-      if (!idChatOA) return '';
-      const raw = (state.botId || CONFIG.DEFAULT_BOT_ID).trim();
-      const bot = raw.startsWith('@') ? raw : '@' + raw;
-      return `https://chat.line.biz/${encodeURIComponent(bot)}/chat/${encodeURIComponent(idChatOA)}`;
-    }
-    function recordPayloadObj(r) {
-      return {
-        sheetRow: r.sheetRow, recordId: r.recordId, userId: r.userId, displayName: r.displayName,
-        inputName: r.inputName, amount: r.amount, activity: r.activity, item: r.item,
-        travelTime: r.travelTime, sentStatus: r.sentStatus, phone2: r.phone2, idChatOA: r.idChatOA
-      };
     }
 
-    // ---- Navigation & Theme ----
-    function applyDarkMode() {
-      document.documentElement.classList.toggle('dark', state.darkMode);
-      document.getElementById('darkModeIcon').textContent = state.darkMode ? '☀️' : '🌙';
-    }
-    function toggleDarkMode() {
-      state.darkMode = !state.darkMode;
-      localStorage.setItem(LS_KEYS.DARK_MODE, state.darkMode ? '1' : '0');
-      applyDarkMode();
-    }
-    function switchTab(tab) {
-      state.activeTab = tab;
-      const titles = {
-        chats: 'จัดการแชตยืนยัน 🐱',
-        bookings: 'รายการจองกิจกรรม 🎀',
-        tickets: 'รับบัตรขึ้นรถ 🎫',
-        summary: 'สรุปยอดจอง 🐾'
-      };
-      document.getElementById('topBarTitle').textContent = titles[tab] || titles.chats;
-      ['chats', 'bookings', 'tickets', 'summary'].forEach(t => {
-        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
-        const btn = document.getElementById('tab-btn-' + t);
-        if (t === tab) {
-          btn.classList.add('bg-pink-500', 'text-white', 'shadow-sm');
-          btn.classList.remove('text-slate-600', 'dark:text-slate-300', 'hover:bg-pink-50');
-        } else {
-          btn.classList.remove('bg-pink-500', 'text-white', 'shadow-sm');
-          btn.classList.add('text-slate-600', 'dark:text-slate-300', 'hover:bg-pink-50');
-        }
-      });
-      renderAll();
-    }
+    let statusMsg = `ส่งแยก ${messagesPerPerson.length} ข้อความ (ตามรายชื่อ) เข้าแชต LINE เรียบร้อยแล้ว`;
 
-    // ---- Chats Tab ----
-    function setChatFilter(f) { state.chatFilter = f; renderChats(); }
-    function selectCustomer(uid, mobileOpen = true) {
-      state.selectedUserId = uid;
-      renderChats();
-      if (mobileOpen && window.innerWidth < 1024) {
-        document.getElementById('chatListPane').classList.add('hidden');
-        document.getElementById('chatDetailPane').classList.remove('hidden');
-        document.getElementById('chatDetailPane').classList.add('flex');
-      }
-    }
-    function backToChatList() {
-      document.getElementById('chatListPane').classList.remove('hidden');
-      if (window.innerWidth < 1024) {
-        document.getElementById('chatDetailPane').classList.add('hidden');
-      }
-    }
-    function toggleRecordVisibility(recordId) {
-      state.visibleRecords[recordId] = !state.visibleRecords[recordId];
-      renderChats();
-    }
-
-    async function copyText(text) {
-      try { await navigator.clipboard.writeText(text); return true; } catch (_) { return false; }
-    }
-    async function copyAndOpenRecord(recordId, openChat) {
-      const cust = state.customers.find(c => c.allRecords.some(r => r.recordId === recordId));
-      const rec = cust && cust.allRecords.find(r => r.recordId === recordId);
-      if (!rec) return;
-      const msg = buildConfirmationMessage(rec);
-      await copyText(msg);
-      if (openChat) {
-        const url = buildLineChatUrl(rec.idChatOA);
-        if (url) window.open(url, '_blank');
-      }
-      if (!state.completedRecords[rec.recordId] && rec.sentStatus !== 'ยกเลิกแล้ว') {
-        state.completedRecords[rec.recordId] = true;
-        state.visibleRecords[rec.recordId] = false;
-        rec.sentStatus = 'ส่งข้อความแล้ว';
-        renderChats();
-        try {
-          await postToAppsScript({ action: 'updateSentStatus', row: rec.sheetRow, record: recordPayloadObj(rec) });
-          showToast('คัดลอกข้อความและอัปเดตสถานะแล้ว ✅');
-        } catch (e) { showToast('คัดลอกแล้ว แต่บันทึกชีตไม่สำเร็จ: ' + e.message); }
-      } else {
-        showToast('คัดลอกข้อความยืนยันแล้ว 📋');
-      }
-    }
-
-    async function handleBulkCopyAndMarkSent() {
-      if (state.isBulkCopying) return;
-      const pending = [];
-      state.customers.forEach(c => c.allRecords.forEach(r => {
-        if (!state.completedRecords[r.recordId] && r.sentStatus !== 'ส่งข้อความแล้ว' && r.sentStatus !== 'ยกเลิกแล้ว') {
-          pending.push({ cust: c, rec: r });
-        }
-      }));
-      if (!pending.length) { showToast('ไม่มีรายการรอส่งแล้ว ✅'); return; }
-      const fullText = pending.map(x => `=== ${x.cust.displayName} ===\n` + buildConfirmationMessage(x.rec)).join('\n\n----------------\n\n');
-      await copyText(fullText);
-
-      state.isBulkCopying = true;
-      const bar = document.getElementById('bulkProgressBar');
-      bar.classList.remove('hidden');
-      let okCount = 0;
-      for (let i = 0; i < pending.length; i++) {
-        const remain = pending.length - i;
-        bar.textContent = `⏳ กำลังอัปเดตสถานะ ${i + 1}/${pending.length} (เหลืออีก ${remain} รายการ)...`;
-        const { rec } = pending[i];
-        try {
-          await postToAppsScript({ action: 'updateSentStatus', row: rec.sheetRow, record: recordPayloadObj(rec) });
-          state.completedRecords[rec.recordId] = true;
-          state.visibleRecords[rec.recordId] = false;
-          rec.sentStatus = 'ส่งข้อความแล้ว';
-          okCount++;
-        } catch (_) {}
-        renderChats();
-      }
-      state.isBulkCopying = false;
-      bar.classList.add('hidden');
-      showToast(`คัดลอกและบันทึกแล้ว ${okCount}/${pending.length} รายการ ✅`);
-    }
-
-    async function handleSyncCancelledToData1() {
-      if (state.isCancellingSync) return;
-      const targets = getPendingData1CancelRecords();
-      if (!targets.length) {
-        const msg = (state.cancelledFormRecords || []).length
-          ? `รายการยกเลิกทั้ง ${state.cancelledFormRecords.length} รายการถูกปรับใน data1 แล้ว ✨`
-          : 'ไม่พบรายการ "ยกเลิกแล้ว" ใน FormData คอลัมน์ J';
-        showToast(msg);
-        return;
-      }
-
-      state.isCancellingSync = true;
-      state.cancelRemainingCount = targets.length;
-      const bar = document.getElementById('cancelProgressBar');
-      bar.classList.remove('hidden');
-      bar.textContent = `⏳ กำลังปรับข้อมูลยกเลิกใน data1... (เหลือ ${state.cancelRemainingCount} รายการ)`;
-      renderChats();
-
-      let data1UpdatedCount = 0;
-      let lastError = '';
-
-      for (const rec of targets) {
-        const matched = findMatchingActiveBookingInData1(rec);
-        const data1Row = matched ? matched.sheetRow : 0;
-        try {
-          const payload = { action: 'cancelSentChat', row: rec.sheetRow, record: recordPayloadObj(rec) };
-          if (data1Row >= 2) payload.data1Row = data1Row;
-          const res = await postToAppsScript(payload);
-          if (res.data1Updated !== false) {
-            data1UpdatedCount++;
-            state.syncedCancelledRecordIds.add(rec.recordId);
-            if (matched) matched.amount = 0;
-          }
-        } catch (e) {
-          lastError = e.message || 'ปรับข้อมูลไม่สำเร็จ';
-        }
-        state.cancelRemainingCount = Math.max(0, state.cancelRemainingCount - 1);
-        bar.textContent = `⏳ กำลังปรับข้อมูลยกเลิกใน data1... (เหลือ ${state.cancelRemainingCount} รายการ)`;
-        renderChats();
-      }
-
-      state.isCancellingSync = false;
-      state.cancelRemainingCount = 0;
-
-      if (data1UpdatedCount > 0 && !lastError) {
-        bar.textContent = `✅ ปรับข้อมูลยกเลิกใน data1 สำเร็จ ${data1UpdatedCount}/${targets.length} รายการ`;
-        showToast(`ปรับข้อมูลยกเลิกใน data1 สำเร็จ ${data1UpdatedCount}/${targets.length} รายการ ✅`);
-      } else if (data1UpdatedCount > 0) {
-        bar.textContent = `⚠️ ปรับสำเร็จ ${data1UpdatedCount}/${targets.length} รายการ (${lastError})`;
-        showToast(`ปรับสำเร็จ ${data1UpdatedCount}/${targets.length} รายการ (${lastError})`);
-      } else if (lastError) {
-        bar.classList.add('hidden');
-        showToast('❌ ' + lastError);
-      } else {
-        bar.textContent = 'ไม่พบแถวค้างที่ตรงกันใน data1';
-        showToast('เชื่อมต่อสำเร็จ แต่ไม่พบแถวค้างที่ตรงกันใน data1');
-      }
-
-      renderChats();
-      if (data1UpdatedCount > 0) {
-        await refreshAll(true);
-      }
-      setTimeout(() => bar.classList.add('hidden'), 2500);
-    }
-
-    function renderChats() {
-      const q = (state.chatSearch || '').trim().toLowerCase();
-      let pendingTotal = 0;
-      state.customers.forEach(c => c.allRecords.forEach(r => {
-        if (!state.completedRecords[r.recordId] && r.sentStatus !== 'ส่งข้อความแล้ว' && r.sentStatus !== 'ยกเลิกแล้ว') pendingTotal++;
-      }));
-
-      const navBadge = document.getElementById('navPendingBadge');
-      navBadge.textContent = pendingTotal;
-      navBadge.classList.toggle('hidden', pendingTotal <= 0);
-      document.getElementById('chatPendingPill').textContent = `⏳ รอส่ง ${pendingTotal} ราย`;
-      document.getElementById('bulkCopyBadge').textContent = pendingTotal;
-      document.getElementById('bulkCopyBtn').disabled = pendingTotal === 0 || state.isBulkCopying;
-
-      const pendingCancelCount = getPendingData1CancelRecords().length;
-      const cancelDisplayCount = state.isCancellingSync ? state.cancelRemainingCount : pendingCancelCount;
-      const cancelBadge = document.getElementById('cancelSyncBadge');
-      cancelBadge.textContent = cancelDisplayCount;
-      cancelBadge.classList.toggle('hidden', cancelDisplayCount <= 0);
-      document.getElementById('cancelSyncLabel').textContent = state.isCancellingSync ? `⏳ เหลือ ${state.cancelRemainingCount}` : '🚫 ยกเลิก';
-      document.getElementById('cancelSyncBtn').disabled = state.isCancellingSync || pendingCancelCount === 0;
-
-      ['ALL', 'PENDING', 'SENT'].forEach(f => {
-        const btn = document.getElementById('filter-' + f);
-        if (state.chatFilter === f) {
-          btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold border border-pink-500 bg-pink-500 text-white';
-        } else {
-          btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300';
-        }
-      });
-
-      const filtered = state.customers.filter(c => {
-        const matchQ = !q || c.displayName.toLowerCase().includes(q) || c.inputName.toLowerCase().includes(q) ||
-          c.userId.toLowerCase().includes(q) || c.allRecords.some(r =>
-            r.activity.toLowerCase().includes(q) || r.item.toLowerCase().includes(q) || r.phone2.toLowerCase().includes(q));
-        if (!matchQ) return false;
-        const custPending = c.allRecords.some(r => !state.completedRecords[r.recordId] && r.sentStatus !== 'ส่งข้อความแล้ว' && r.sentStatus !== 'ยกเลิกแล้ว');
-        if (state.chatFilter === 'PENDING') return custPending;
-        if (state.chatFilter === 'SENT') return !custPending;
-        return true;
-      });
-
-      document.getElementById('chatCountTitle').textContent = `🐱 รายชื่อแชต (${filtered.length})`;
-      const listEl = document.getElementById('customerListContainer');
-      if (!filtered.length) {
-        listEl.innerHTML = `<div class="text-center py-10 text-xs text-slate-400">🐾 ไม่พบรายชื่อแชตที่ตรงกับเงื่อนไข</div>`;
-      } else {
-        listEl.innerHTML = filtered.map(c => {
-          const pCount = c.allRecords.filter(r => !state.completedRecords[r.recordId] && r.sentStatus !== 'ส่งข้อความแล้ว' && r.sentStatus !== 'ยกเลิกแล้ว').length;
-          const active = c.userId === state.selectedUserId;
-          const latest = c.allRecords[0];
-          const avatar = c.profileImageUrl
-            ? `<img src="${esc(c.profileImageUrl)}" alt="" class="w-10 h-10 rounded-full object-cover shrink-0 bg-pink-100" />`
-            : `<div class="w-10 h-10 rounded-full bg-pink-100 dark:bg-pink-950 text-pink-700 dark:text-pink-300 font-extrabold flex items-center justify-center shrink-0">${esc((c.displayName || '?').charAt(0))}</div>`;
-          return `
-            <button onclick="selectCustomer('${esc(c.userId)}', true)" class="w-full text-left p-3 rounded-2xl border transition flex items-center gap-3 ${active ? 'border-pink-400 bg-pink-50/70 dark:bg-pink-950/30' : 'border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/60'}">
-              ${avatar}
-              <div class="min-w-0 flex-1">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="font-bold text-sm truncate">${esc(c.displayName)}</span>
-                  ${pCount > 0 ? `<span class="px-2 py-0.5 rounded-full bg-pink-500 text-white text-[10px] font-extrabold shrink-0">รอ ${pCount}</span>` : `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold shrink-0">ครบแล้ว ✅</span>`}
-                </div>
-                <div class="text-xs text-slate-500 truncate">${esc(latest.activity)} • ${esc(latest.item)}</div>
-                <div class="text-[11px] text-slate-400 truncate">คุณ${esc(latest.inputName)} • ${c.allRecords.length} รายการ</div>
-              </div>
-            </button>`;
-        }).join('');
-      }
-
-      const selected = filtered.find(c => c.userId === state.selectedUserId) || state.customers.find(c => c.userId === state.selectedUserId);
-      const detailEl = document.getElementById('chatDetailContent');
-      if (!selected) {
-        detailEl.innerHTML = `<div class="flex-1 flex flex-col items-center justify-center p-8 text-center text-slate-400 gap-2"><div class="text-4xl">🐱</div><div class="text-sm font-bold">เลือกรายชื่อลูกค้าทางซ้ายเพื่อดูข้อความยืนยัน</div></div>`;
-        return;
-      }
-      const chatHref = buildLineChatUrl(selected.allRecords[0]?.idChatOA);
-      detailEl.innerHTML = `
-        <div class="p-3.5 border-b border-pink-100 dark:border-slate-800 flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <button onclick="backToChatList()" class="lg:hidden px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold shrink-0">← กลับ</button>
-            <div class="min-w-0">
-              <div class="font-extrabold text-sm sm:text-base truncate">${esc(selected.displayName)}</div>
-              <div class="text-xs text-slate-500 truncate">คุณ${esc(selected.inputName)} • ${selected.allRecords.length} รายการในชีต</div>
-            </div>
-          </div>
-          ${chatHref ? `<a href="${esc(chatHref)}" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl bg-[#06C755] hover:bg-[#049940] text-white text-xs font-bold shrink-0">เปิด LINE Chat ↗</a>` : ''}
-        </div>
-        <div class="p-3.5 space-y-3 overflow-y-auto max-h-[70vh]">
-          ${selected.allRecords.map(r => {
-            const isSent = !!state.completedRecords[r.recordId] || r.sentStatus === 'ส่งข้อความแล้ว';
-            const isCanc = r.sentStatus === 'ยกเลิกแล้ว';
-            const showBody = state.visibleRecords[r.recordId] !== undefined ? state.visibleRecords[r.recordId] : (!isSent && !isCanc);
-            const badge = isCanc
-              ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[11px] font-bold">🚫 ยกเลิกแล้ว</span>`
-              : isSent
-                ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-bold">✅ ส่งข้อความแล้ว</span>`
-                : `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">⏳ รอส่ง</span>`;
-            return `
-              <div class="rounded-2xl border ${isCanc ? 'border-rose-200 bg-rose-50/30 dark:bg-rose-950/10' : isSent ? 'border-emerald-200 bg-emerald-50/20 dark:bg-emerald-950/10' : 'border-pink-200 bg-pink-50/30 dark:bg-pink-950/10'} p-3.5 space-y-2.5">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <div class="min-w-0">
-                    <div class="font-extrabold text-sm">${esc(r.activity)} • ${esc(r.item)}</div>
-                    <div class="text-xs text-slate-500">แถว ${r.sheetRow} • คุณ${esc(r.inputName)} • 📞 ${esc(normalizePhone(r.phone2))} • 🚌 ${esc(r.travelTime)}</div>
-                  </div>
-                  ${badge}
-                </div>
-                ${showBody ? `<pre class="whitespace-pre-wrap font-sans text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-3 leading-relaxed">${esc(buildConfirmationMessage(r))}</pre>` : ''}
-                <div class="flex flex-wrap items-center gap-2">
-                  <button onclick="copyAndOpenRecord('${esc(r.recordId)}', true)" class="px-3 py-2 rounded-xl bg-[#06C755] hover:bg-[#049940] text-white text-xs font-bold">📋 คัดลอก &amp; เปิดแชต</button>
-                  <button onclick="copyAndOpenRecord('${esc(r.recordId)}', false)" class="px-3 py-2 rounded-xl border border-pink-300 text-pink-700 dark:text-pink-300 text-xs font-bold">📄 คัดลอกข้อความ</button>
-                  <button onclick="toggleRecordVisibility('${esc(r.recordId)}')" class="ml-auto px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">${showBody ? 'ซ่อนข้อความ ▲' : 'ดูข้อความ ▼'}</button>
-                </div>
-              </div>`;
-          }).join('')}
-        </div>`;
-    }
-
-    // ---- Bookings Tab ----
-    function renderBookings() {
-      const acts = ['all', ...new Set(state.bookings.map(b => b.activity).filter(x => x && x !== '-'))];
-      document.getElementById('bookingActivityChips').innerHTML = acts.map(a => {
-        const active = state.bookingActivity === a;
-        return `<button onclick="state.bookingActivity='${esc(a)}'; state.bookingItem='all'; renderBookings()" class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 border ${active ? 'bg-pink-500 border-pink-500 text-white' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}">${a === 'all' ? 'ทั้งหมด' : esc(a)}</button>`;
-      }).join('');
-
-      const items = [...new Set(state.bookings.filter(b => state.bookingActivity === 'all' || b.activity === state.bookingActivity).map(b => b.item).filter(x => x && x !== '-'))];
-      const itemSel = document.getElementById('bookingItemFilter');
-      itemSel.innerHTML = `<option value="all">🎁 รายการทั้งหมด 🐾</option>` + items.map(it => `<option value="${esc(it)}" ${state.bookingItem === it ? 'selected' : ''}>${esc(it)}</option>`).join('');
-
-      const q = (state.bookingSearch || '').trim().toLowerCase();
-      const list = state.bookings.filter(b => {
-        if (state.bookingActivity !== 'all' && b.activity !== state.bookingActivity) return false;
-        if (state.bookingItem !== 'all' && b.item !== state.bookingItem) return false;
-        if (!q) return true;
-        const chatName = findChatDisplayNameForBooking(b).toLowerCase();
-        return b.name.toLowerCase().includes(q) || b.activity.toLowerCase().includes(q) ||
-          b.item.toLowerCase().includes(q) || b.phone.toLowerCase().includes(q) ||
-          b.idCode.toLowerCase().includes(q) || chatName.includes(q);
-      });
-
-      const totalSeats = list.reduce((s, b) => s + (b.amount || 0), 0);
-      document.getElementById('bookingSummaryLine').textContent = `🐱 พบทั้งหมด ${list.length} รายการ • รวม ${totalSeats} ท่าน ✨`;
-      const container = document.getElementById('bookingsListContainer');
-      if (!list.length) {
-        container.innerHTML = `<div class="col-span-full text-center py-10 text-xs text-slate-400">🎀 ไม่พบรายการจองที่ค้นหา</div>`;
-        return;
-      }
-      container.innerHTML = list.map(b => {
-        const chatName = findChatDisplayNameForBooking(b);
-        const picked = isBookingPickedUp(b);
-        const cardNo = hasNumericCard(b.colCCardNumber) ? b.colCCardNumber : (findReferenceCardInData2(b) || '');
-        return `
-          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-pink-100 dark:border-slate-800 p-3.5 space-y-2">
-            <div class="flex items-start justify-between gap-2">
-              <div class="min-w-0">
-                <div class="font-extrabold text-sm sm:text-base truncate">คุณ${esc(b.name)}</div>
-                ${chatName ? `<div class="text-[11px] font-bold text-[#049940] dark:text-emerald-400 truncate">💬 แชต: ${esc(chatName)}</div>` : ''}
-              </div>
-              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 ${picked ? 'bg-emerald-100 text-emerald-700' : 'bg-pink-100 text-pink-700'}">${picked ? '✅ รับตั๋วรถแล้ว' : `${b.amount} ที่นั่ง`}</span>
-            </div>
-            <div class="text-xs text-slate-600 dark:text-slate-300 space-y-0.5">
-              <div>🎀 <strong>${esc(b.activity)}</strong> • ${esc(b.item)}</div>
-              <div>📅 ${esc(b.date)} • 🚌 ${esc(b.departure)} • 📞 ${esc(normalizePhone(b.phone))}</div>
-              ${cardNo ? `<div class="text-emerald-700 dark:text-emerald-300 font-bold">🎫 เลขบัตร: ${esc(cardNo)}</div>` : ''}
-            </div>
-          </div>`;
-      }).join('');
-    }
-
-    // ---- Tickets & Reference Cards Tab ----
-    function setTicketSubTab(isRef) { state.ticketShowReference = !!isRef; renderTickets(); }
-    function setTicketPickedUpTab(isPicked) { state.ticketShowPickedUp = !!isPicked; renderTickets(); }
-
-    function getStrictTicketBookings() {
-      const activeRules = state.scheduleRules.filter(isRuleActiveNow);
-      if (!activeRules.length) return [];
-      const q = (state.ticketSearch || '').trim().toLowerCase();
-      const qDigits = q.replace(/\D/g, '');
-      return state.bookings.filter(b => {
-        if (!activeRules.some(r => ruleMatchesBooking(r, b))) return false;
-        if (!q) return true;
-        const matchedRef = findReferenceCardInData2(b) || '';
-        const bDigits = normalizeDigitsPhone(b.phone);
-        return b.name.toLowerCase().includes(q) ||
-          b.colCCardNumber.toLowerCase().includes(q) ||
-          b.idCode.toLowerCase().includes(q) ||
-          matchedRef.toLowerCase().includes(q) ||
-          (qDigits.length >= 4 && bDigits.includes(qDigits));
-      });
-    }
-
-    function renderTickets() {
-      document.getElementById('ticketSubBtnRef').textContent = `🪪 เลขบัตรอ้างอิง (${state.ticketPickups.length})`;
-      if (!state.ticketShowReference) {
-        document.getElementById('ticketSubBtnPickup').className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border border-pink-400 bg-pink-100 text-pink-800 transition';
-        document.getElementById('ticketSubBtnRef').className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition';
-      } else {
-        document.getElementById('ticketSubBtnPickup').className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition';
-        document.getElementById('ticketSubBtnRef').className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border border-emerald-400 bg-emerald-100 text-emerald-800 transition';
-      }
-
-      document.getElementById('ticketConditionBar').classList.toggle('hidden', state.ticketShowReference);
-      document.getElementById('ticketPickupPane').classList.toggle('hidden', state.ticketShowReference);
-      document.getElementById('ticketReferencePane').classList.toggle('hidden', !state.ticketShowReference);
-
-      const activeRules = state.scheduleRules.filter(isRuleActiveNow);
-      const upcomingRules = state.scheduleRules.filter(r => r.isEnabled && !isRuleActiveNow(r));
-      const strictList = getStrictTicketBookings();
-      const nowHH = currentHHmm();
-
-      const condTitle = document.getElementById('ticketCondTitle');
-      const condSub = document.getElementById('ticketCondSubtitle');
-      if (activeRules.length) {
-        const r0 = activeRules[0];
-        const actT = r0.activity === 'all' ? 'ทุกกิจกรรม' : r0.activity;
-        const itT = r0.item === 'all' ? 'ทุกรายการ' : r0.item;
-        const extra = activeRules.length > 1 ? ` (+${activeRules.length - 1})` : '';
-        const seats = strictList.reduce((s, b) => s + (b.amount || 0), 0);
-        condTitle.className = 'text-xs sm:text-sm font-bold text-[#049940] dark:text-emerald-400 truncate';
-        condTitle.textContent = `🟢 ${actT} • ${itT}${extra}`;
-        condSub.textContent = `⏰ ${r0.displayStartTime}-${r0.displayEndTime} • ตอนนี้ ${nowHH} น. • ${strictList.length} รายการ (${seats} ที่)`;
-      } else if (upcomingRules.length) {
-        const nx = upcomingRules[0];
-        condTitle.className = 'text-xs sm:text-sm font-bold text-amber-600 truncate';
-        condTitle.textContent = `⏳ ตั้งล่วงหน้า ${upcomingRules.length} รายการ (ตอนนี้ ${nowHH} น.)`;
-        condSub.textContent = `ถัดไป: ${nx.date === 'all' ? 'ทุกวัน' : nx.date} ${nx.displayStartTime}-${nx.displayEndTime}`;
-      } else {
-        condTitle.className = 'text-xs sm:text-sm font-bold text-pink-700 dark:text-pink-300 truncate';
-        condTitle.textContent = '🐾 ยังไม่ได้ตั้งค่าเงื่อนไขแสดงผล';
-        condSub.textContent = "กดปุ่ม 'เงื่อนไข' ด้านขวาเพื่อเลือกกิจกรรมและเวลา";
-      }
-
-      if (!state.ticketShowReference) {
-        const pendingBookings = strictList.filter(b => !isBookingPickedUp(b));
-        const pickedBookings = strictList.filter(b => isBookingPickedUp(b));
-        const statusRow = document.getElementById('ticketStatusTabsRow');
-        statusRow.classList.toggle('hidden', !activeRules.length);
-        document.getElementById('ticketTabPendingBtn').textContent = `⏳ ยังไม่รับบัตร (${pendingBookings.length})`;
-        document.getElementById('ticketTabPickedBtn').textContent = `✅ รับบัตรแล้ว (${pickedBookings.length})`;
-        document.getElementById('ticketTabPendingBtn').className = !state.ticketShowPickedUp
-          ? 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold border border-pink-500 bg-pink-500 text-white transition'
-          : 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition';
-        document.getElementById('ticketTabPickedBtn').className = state.ticketShowPickedUp
-          ? 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold border border-[#06C755] bg-[#06C755] text-white transition'
-          : 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition';
-
-        const cardsBox = document.getElementById('ticketCardsContainer');
-        if (!activeRules.length) {
-          cardsBox.innerHTML = `
-            <div class="col-span-full bg-white dark:bg-slate-900 rounded-2xl border border-pink-100 dark:border-slate-800 p-8 text-center space-y-3">
-              <div class="text-4xl">⏰</div>
-              <div class="font-extrabold text-sm sm:text-base">${upcomingRules.length ? 'ยังไม่ถึงเวลาแสดงรายชื่อที่ตั้งค่าไว้' : 'กรุณากดปุ่ม "🔒 เงื่อนไข" ด้านบน เพื่อกำหนดกิจกรรม วันที่ และช่วงเวลารับบัตร'}</div>
-              <p class="text-xs text-slate-500">ต้องผ่านเงื่อนไขที่ตั้งไว้จึงจะแสดงรายชื่อผู้รับบัตรในหน้านี้</p>
-              <button onclick="openConditionPasscodeModal()" class="px-5 py-2.5 rounded-xl bg-pink-500 hover:bg-pink-600 text-white text-xs sm:text-sm font-bold">🔒 ตั้งค่าเงื่อนไข</button>
-            </div>`;
-          return;
-        }
-        const shown = state.ticketShowPickedUp ? pickedBookings : pendingBookings;
-        if (!shown.length) {
-          cardsBox.innerHTML = `<div class="col-span-full text-center py-10 text-xs text-slate-400">${state.ticketShowPickedUp ? 'ยังไม่มีรายการที่รับบัตรแล้ว' : 'ไม่มีรายการรอรับบัตรตามเงื่อนไขนี้ ✅'}</div>`;
-          return;
-        }
-        cardsBox.innerHTML = shown.map(b => {
-          const picked = isBookingPickedUp(b);
-          const refCard = findReferenceCardInData2(b);
-          const colCValid = hasNumericCard(b.colCCardNumber);
-          const resolvedCard = colCValid ? b.colCCardNumber.trim() : (refCard || '');
-          const hasCard = !!resolvedCard;
-          return `
-            <div class="bg-white dark:bg-slate-900 rounded-2xl border ${picked ? 'border-emerald-300' : 'border-pink-100 dark:border-slate-800'} p-4 space-y-3">
-              <div class="flex items-start justify-between gap-2">
-                <div class="min-w-0">
-                  <div class="font-extrabold text-base truncate">คุณ${esc(b.name)}</div>
-                  <div class="text-xs text-slate-500">📞 ${esc(normalizePhone(b.phone))} • 👥 ${b.amount} ที่นั่ง • 🚌 ${esc(b.departure)}</div>
-                </div>
-                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 ${picked ? 'bg-emerald-100 text-emerald-700' : hasCard ? 'bg-pink-100 text-pink-700' : 'bg-amber-100 text-amber-800'}">
-                  ${picked ? '✅ รับบัตรแล้ว' : hasCard ? '🪪 มีเลขบัตร' : '⚠️ ไม่มีหมายเลขบัตร'}
-                </span>
-              </div>
-              <div class="text-xs text-slate-600 dark:text-slate-300">
-                <div>🎀 ${esc(b.activity)} • ${esc(b.item)}</div>
-                <div>📅 ${esc(b.date)} ${hasCard ? `• 🎫 เลขบัตร: <strong class="text-pink-700 dark:text-pink-300">${esc(resolvedCard)}</strong>` : ''}</div>
-              </div>
-              <div class="flex flex-wrap gap-2 pt-1">
-                ${hasCard ? `
-                  ${!picked ? `<button onclick="confirmExistingCardPickup(${b.id}, '${esc(resolvedCard)}')" class="flex-1 min-w-[140px] py-2.5 px-3 rounded-xl bg-[#06C755] hover:bg-[#049940] text-white text-xs font-bold">🎫 รับบัตร (${esc(resolvedCard)})</button>` : ''}
-                  <button onclick="openReissueForPickup(${b.id})" class="flex-1 min-w-[120px] py-2.5 px-3 rounded-xl border border-pink-400 text-pink-700 dark:text-pink-300 hover:bg-pink-50 text-xs font-bold">🔄 ออกบัตรใหม่</button>
-                ` : `
-                  <button onclick="openAssignModalForBooking(${b.id}, true)" class="flex-1 min-w-[130px] py-2.5 px-3 rounded-xl bg-pink-500 hover:bg-pink-600 text-white text-xs font-bold">📷 สแกน QR</button>
-                  <button onclick="openAssignModalForBooking(${b.id}, false)" class="flex-1 min-w-[130px] py-2.5 px-3 rounded-xl border border-[#06C755] text-[#049940] hover:bg-emerald-50 text-xs font-bold">✏️ พิมพ์ตัวเลขเอง</button>
-                `}
-              </div>
-            </div>`;
-        }).join('');
-      } else {
-        const rq = (state.refLookupQuery || '').trim().toLowerCase();
-        const filteredRefs = !rq ? state.ticketPickups : state.ticketPickups.filter(p =>
-          p.code.toLowerCase().includes(rq) || p.name.toLowerCase().includes(rq) || normalizePhone(p.phone).toLowerCase().includes(rq)
-        );
-        const refBox = document.getElementById('refCardsContainer');
-        if (!filteredRefs.length) {
-          refBox.innerHTML = `<div class="col-span-full text-center py-10 text-xs text-slate-400">🪪 ไม่พบเลขบัตรอ้างอิงในชีต DATA2</div>`;
-          return;
-        }
-        refBox.innerHTML = filteredRefs.map((p, idx) => {
-          const matchedB = findBookingForData2Pickup(p);
-          return `
-            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-pink-100 dark:border-slate-800 p-4 space-y-2.5">
-              <div class="flex items-start justify-between gap-2">
-                <div class="min-w-0">
-                  <div class="font-extrabold text-sm sm:text-base truncate">🎫 เลขบัตร: ${esc(p.code)}</div>
-                  <div class="text-xs font-bold text-slate-700 dark:text-slate-200 truncate">👤 ${esc(p.name)} • 📞 ${esc(normalizePhone(p.phone))}</div>
-                </div>
-                ${p.key ? `<span class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-[10px] font-bold text-slate-500">${esc(p.key)}</span>` : ''}
-              </div>
-              ${matchedB ? `<div class="text-xs px-2.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 font-semibold">✅ ตรงกับการจอง: ${esc(matchedB.activity)} (${esc(matchedB.item)})</div>` : ''}
-              <div class="flex justify-end">
-                <button onclick="openReissueFromRef(${idx}, '${esc(rq)}')" class="px-3.5 py-2 rounded-xl border border-pink-400 text-pink-700 dark:text-pink-300 hover:bg-pink-50 text-xs font-bold">🔄 ออกบัตรใหม่</button>
-              </div>
-            </div>`;
-        }).join('');
-      }
-    }
-
-    async function confirmExistingCardPickup(bookingId, cardNumber) {
-      const b = state.bookings.find(x => x.id === bookingId);
-      if (!b) return;
-      showToast('⏳ กำลังบันทึกการรับบัตร...');
+    if (typeof liff !== "undefined" && liff.isInClient()) {
       try {
-        await postToAppsScript({
-          action: 'recordTicketPickup',
-          data1SheetId: CONFIG.STATS_SHEET_ID,
-          data2SheetId: CONFIG.DATA2_SHEET_ID,
-          sheet: CONFIG.DATA2_SHEET_NAME,
-          saveToData2: false,
-          key: randomKey8(),
-          cardNumber: cardNumber,
-          code: cardNumber,
-          id: cardNumber,
-          idCode: cardNumber,
-          name: b.name,
-          phone: formatPhoneForSheet(b.phone),
-          activity: b.activity,
-          item: b.item,
-          date: b.date,
-          time: b.departure,
-          amount: Math.max(1, b.amount || 1),
-          method: 'เลขบัตรในระบบ',
-          status: 'รับตั๋วรถ',
-          note: 'รับตั๋วรถ',
-          bookingRow: b.sheetRow,
-          bookingName: b.name,
-          updateColC: true,
-          colKValue: 'รับตั๋วรถ',
-          timestamp: nowStamp()
-        });
-        b.colCCardNumber = cardNumber || b.colCCardNumber;
-        b.colKStatus = 'รับตั๋วรถ';
-        state.pickedUpBookingIds.add(b.id);
-        renderTickets();
-        renderBookings();
-        showToast(`ยืนยันรับบัตรให้คุณ ${b.name} (เลขบัตร ${cardNumber}) แล้ว 🎫`);
-      } catch (e) {
-        showToast('❌ ' + (e.message || 'บันทึกไม่สำเร็จ'));
-      }
-    }
-
-    // ---- Assign / Reissue Card Modal ----
-    function openAssignModal({ booking = null, isReissue = false, openCamera = false, initialCode = '', prefillName = '', prefillPhone = '' } = {}) {
-      state.assign = {
-        open: true,
-        booking,
-        isReissue,
-        cardInput: initialCode || '',
-        nameInput: prefillName || (booking ? booking.name : ''),
-        phoneInput: normalizeDigitsPhone(prefillPhone || (booking ? booking.phone : '')).slice(0, 10),
-        method: openCamera ? 'QR' : 'MANUAL',
-        submitting: false,
-        error: ''
-      };
-      document.getElementById('assignModalTitle').textContent = isReissue ? '🔄 ออกบัตรใหม่ (คัดลอกชื่อ-เบอร์โทร)' : '🎫 บันทึกเลขบัตร';
-      document.getElementById('assignModalDesc').textContent = isReissue
-        ? 'คัดลอกชื่อและเบอร์โทรให้แล้ว กรุณาสแกน QR Code หรือพิมพ์หมายเลขบัตรใหม่ค่ะ'
-        : 'กรุณาสแกน QR Code หรือพิมพ์เลขบัตร เพื่อบันทึกข้อมูลผู้รับบัตร';
-      document.getElementById('assignCardInput').value = state.assign.cardInput;
-      document.getElementById('assignNameInput').value = state.assign.nameInput;
-      document.getElementById('assignPhoneInput').value = state.assign.phoneInput;
-      document.getElementById('assignPhoneCount').textContent = `${state.assign.phoneInput.length}/10 หลัก`;
-      document.getElementById('assignErrorBox').classList.add('hidden');
-      document.getElementById('assignSaveBtn').disabled = false;
-      document.getElementById('assignModal').classList.remove('hidden');
-      if (openCamera) triggerQrScan('assign_modal');
-    }
-    function openAssignModalForBooking(bookingId, openCamera) {
-      const b = state.bookings.find(x => x.id === bookingId) || null;
-      openAssignModal({ booking: b, isReissue: false, openCamera });
-    }
-    function openReissueForPickup(bookingId) {
-      const b = state.bookings.find(x => x.id === bookingId) || null;
-      openAssignModal({ booking: b, isReissue: true, openCamera: false });
-    }
-    function openReissueFromRef(filteredIdx, rq) {
-      const filtered = !rq ? state.ticketPickups : state.ticketPickups.filter(p =>
-        p.code.toLowerCase().includes(rq) || p.name.toLowerCase().includes(rq) || normalizePhone(p.phone).toLowerCase().includes(rq)
-      );
-      const p = filtered[filteredIdx];
-      if (!p) return;
-      const matchedB = findBookingForData2Pickup(p);
-      openAssignModal({ booking: matchedB, isReissue: true, openCamera: false, prefillName: p.name, prefillPhone: p.phone });
-    }
-    function closeAssignModal() {
-      state.assign.open = false;
-      document.getElementById('assignModal').classList.add('hidden');
-    }
-    async function submitAssignCard() {
-      const cardNum = (document.getElementById('assignCardInput').value || '').trim();
-      const nameVal = (document.getElementById('assignNameInput').value || '').trim() || (state.assign.booking ? state.assign.booking.name : '-');
-      let phoneVal = (document.getElementById('assignPhoneInput').value || '').replace(/\D/g, '').slice(0, 10);
-      if (!phoneVal && state.assign.booking) phoneVal = normalizeDigitsPhone(state.assign.booking.phone).slice(0, 10);
-      const errBox = document.getElementById('assignErrorBox');
-      if (!cardNum) {
-        errBox.textContent = 'กรุณาสแกน QR Code หรือพิมพ์เลขบัตรก่อนบันทึกค่ะ';
-        errBox.classList.remove('hidden');
-        return;
-      }
-      const btn = document.getElementById('assignSaveBtn');
-      btn.disabled = true;
-      btn.textContent = '⏳ กำลังบันทึก...';
-      errBox.classList.add('hidden');
-      const b = state.assign.booking;
-      const newKey = randomKey8();
-      const ts = nowStamp();
-      const methodLabel = state.assign.method === 'QR' ? 'สแกน QR Code' : 'พิมพ์เลขบัตร/รหัส';
-      try {
-        await postToAppsScript({
-          action: 'recordTicketPickup',
-          data1SheetId: CONFIG.STATS_SHEET_ID,
-          data2SheetId: CONFIG.DATA2_SHEET_ID,
-          sheet: CONFIG.DATA2_SHEET_NAME,
-          saveToData2: true,
-          key: newKey,
-          cardNumber: cardNum,
-          code: cardNum,
-          id: cardNum,
-          idCode: cardNum,
-          name: nameVal,
-          phone: formatPhoneForSheet(phoneVal || '-'),
-          activity: b ? b.activity : '-',
-          item: b ? b.item : '-',
-          date: b ? b.date : '-',
-          time: b ? b.departure : '-',
-          amount: b ? Math.max(1, b.amount || 1) : 1,
-          method: methodLabel,
-          status: 'รับตั๋วรถ',
-          note: 'รับตั๋วรถ',
-          bookingRow: b ? b.sheetRow : 0,
-          bookingName: nameVal,
-          updateColC: true,
-          colKValue: 'รับตั๋วรถ',
-          timestamp: ts
-        });
-        if (b) {
-          b.colCCardNumber = cardNum;
-          b.colKStatus = 'รับตั๋วรถ';
-          state.pickedUpBookingIds.add(b.id);
-        }
-        state.ticketPickups.unshift({
-          sheetRow: 0, key: newKey, code: cardNum, name: nameVal,
-          activity: b ? b.activity : '-', item: b ? b.item : '-', date: b ? b.date : '-',
-          time: b ? b.departure : '-', phone: phoneVal || '-', amount: b ? Math.max(1, b.amount || 1) : 1,
-          method: methodLabel, status: 'รับตั๋วรถ', note: 'รับตั๋วรถ', timestamp: ts
-        });
-        closeAssignModal();
-        renderTickets();
-        renderBookings();
-        showToast(`บันทึกเลขบัตร ${cardNum} • ${nameVal} เรียบร้อยแล้ว 🎫`);
-      } catch (e) {
-        errBox.textContent = e.message || 'บันทึกไม่สำเร็จ';
-        errBox.classList.remove('hidden');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = '💾 บันทึก';
-      }
-    }
-
-    // ---- QR Scanner (LIFF scanCodeV2 + BarcodeDetector fallback) ----
-    function applyScannedQrValue(target, code) {
-      const cleaned = String(code || '').trim();
-      if (!cleaned) return;
-      if (target === 'assign_modal') {
-        state.assign.cardInput = cleaned;
-        state.assign.method = 'QR';
-        document.getElementById('assignCardInput').value = cleaned;
-        showToast('สแกน QR สำเร็จ: ' + cleaned);
-      } else if (target === 'ref_lookup') {
-        state.refLookupQuery = cleaned;
-        document.getElementById('refLookupInput').value = cleaned;
-        renderTickets();
-        showToast('ค้นหาเลขบัตร: ' + cleaned);
-      } else {
-        state.ticketSearch = cleaned;
-        document.getElementById('ticketSearchInput').value = cleaned;
-        renderTickets();
-        showToast('สแกนค้นหา: ' + cleaned);
-      }
-    }
-    async function triggerQrScan(target) {
-      if (state.liffReady && typeof liff !== 'undefined' && typeof liff.scanCodeV2 === 'function') {
-        try {
-          const res = await liff.scanCodeV2();
-          if (res && res.value) applyScannedQrValue(target, res.value);
-          return;
-        } catch (_) {}
-      }
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof BarcodeDetector === 'undefined') {
-        showToast('อุปกรณ์/เบราว์เซอร์นี้ไม่รองรับกล้องสแกนบนเว็บ (ใช้ผ่าน LINE LIFF หรือพิมพ์เลขบัตรได้เลย)');
-        return;
-      }
-      try {
-        const detector = new BarcodeDetector({ formats: ['qr_code', 'code_128', 'ean_13'] });
-        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-        state.qrStream = stream;
-        const video = document.getElementById('qrVideoPreview');
-        video.srcObject = stream;
-        document.getElementById('cameraScanModal').classList.remove('hidden');
-        const scanFrame = async () => {
-          if (!state.qrStream) return;
-          try {
-            if (video.readyState >= 2) {
-              const codes = await detector.detect(video);
-              if (codes && codes.length && codes[0].rawValue) {
-                stopCameraScanner();
-                applyScannedQrValue(target, codes[0].rawValue);
-                return;
-              }
+        for (let i = 0; i < messagesPerPerson.length; i++) {
+          await liff.sendMessages([
+            {
+              type: "text",
+              text: messagesPerPerson[i]
             }
-          } catch (_) {}
-          state.qrRafId = requestAnimationFrame(scanFrame);
-        };
-        state.qrRafId = requestAnimationFrame(scanFrame);
-      } catch (e) {
-        stopCameraScanner();
-        showToast('เปิดกล้องไม่สำเร็จ: ' + (e.message || 'ไม่ได้รับอนุญาต'));
-      }
-    }
-    function stopCameraScanner() {
-      if (state.qrRafId) { cancelAnimationFrame(state.qrRafId); state.qrRafId = null; }
-      if (state.qrStream) { state.qrStream.getTracks().forEach(t => t.stop()); state.qrStream = null; }
-      document.getElementById('cameraScanModal').classList.add('hidden');
-    }
-
-    // ---- Condition Settings (Passcode 1129 + FormActivity) ----
-    function openConditionPasscodeModal() {
-      document.getElementById('passcodeInput').value = '';
-      document.getElementById('passcodeError').classList.add('hidden');
-      document.getElementById('passcodeModal').classList.remove('hidden');
-      setTimeout(() => document.getElementById('passcodeInput').focus(), 80);
-    }
-    function closePasscodeModal() { document.getElementById('passcodeModal').classList.add('hidden'); }
-    function submitConditionPasscode() {
-      const val = (document.getElementById('passcodeInput').value || '').trim();
-      if (val === CONFIG.CONDITION_PASSCODE) {
-        closePasscodeModal();
-        openConditionModal();
-      } else {
-        document.getElementById('passcodeError').classList.remove('hidden');
-      }
-    }
-
-    function allScheduleActivities() {
-      const fromForm = [...new Set(state.formActivities.map(x => x.activity).filter(x => x && x !== '-'))];
-      if (fromForm.length) return fromForm;
-      return [...new Set(state.bookings.map(b => b.activity).filter(x => x && x !== '-'))];
-    }
-    function itemsForScheduleActivity(act) {
-      const a = String(act || '').trim().toLowerCase();
-      const fromForm = [...new Set(state.formActivities.filter(x => a === 'all' || x.activity.toLowerCase() === a).map(x => x.item).filter(x => x && x !== '-'))];
-      if (fromForm.length || state.formActivities.length) return fromForm;
-      return [...new Set(state.bookings.filter(b => a === 'all' || b.activity.toLowerCase() === a).map(b => b.item).filter(x => x && x !== '-'))];
-    }
-    function findFormActivityEntry(act, item) {
-      const a = String(act || '').trim().toLowerCase(), it = String(item || '').trim().toLowerCase();
-      return state.formActivities.find(x => x.activity.toLowerCase() === a && (it === 'all' || x.item.toLowerCase() === it))
-        || state.formActivities.find(x => x.activity.toLowerCase() === a) || null;
-    }
-
-    function openConditionModal() {
-      const acts = allScheduleActivities();
-      const initAct = acts[0] || 'all';
-      const items = itemsForScheduleActivity(initAct);
-      const initItem = items[0] || 'all';
-      const entry = findFormActivityEntry(initAct, initItem);
-      const tr = entry && entry.time ? parseTimeRange(entry.time) : null;
-      state.condDraft = {
-        editingId: null,
-        activity: initAct,
-        item: initItem,
-        date: (entry && entry.date && entry.date !== '-') ? entry.date : todayThaiDate(),
-        startTime: tr ? tr[0] : '06:00',
-        endTime: tr ? tr[1] : '12:00'
-      };
-      renderConditionModal();
-      document.getElementById('conditionModal').classList.remove('hidden');
-    }
-    function closeConditionModal() { document.getElementById('conditionModal').classList.add('hidden'); }
-    function onConditionActivityChange(val) {
-      state.condDraft.activity = val;
-      const items = itemsForScheduleActivity(val);
-      state.condDraft.item = items[0] || 'all';
-      if (!state.condDraft.editingId) {
-        const entry = findFormActivityEntry(val, state.condDraft.item);
-        if (entry) {
-          if (entry.date && entry.date !== '-') state.condDraft.date = entry.date;
-          const tr = entry.time ? parseTimeRange(entry.time) : null;
-          if (tr) { state.condDraft.startTime = tr[0]; state.condDraft.endTime = tr[1]; }
+          ]);
+          if (i < messagesPerPerson.length - 1) {
+            await new Promise(resolve => setTimeout(resolve, 500));
+          }
         }
+      } catch (err) {
+        console.error(err);
+        statusMsg = "บันทึกชีตแล้ว แต่ส่งข้อความเข้าแชตไม่สำเร็จ: " + formatLiffError(err);
       }
-      renderConditionModal();
-    }
-    function onConditionItemChange(val) {
-      state.condDraft.item = val;
-      if (!state.condDraft.editingId) {
-        const entry = findFormActivityEntry(state.condDraft.activity, val);
-        if (entry) {
-          if (entry.date && entry.date !== '-') state.condDraft.date = entry.date;
-          const tr = entry.time ? parseTimeRange(entry.time) : null;
-          if (tr) { state.condDraft.startTime = tr[0]; state.condDraft.endTime = tr[1]; }
-        }
-      }
-      renderConditionModal();
-    }
-    function onPickNativeDate(iso) {
-      if (!iso) return;
-      const [y, m, d] = iso.split('-').map(Number);
-      if (y && m && d) {
-        state.condDraft.date = formatThaiDateFromDate(new Date(y, m - 1, d));
-        renderConditionModal();
-      }
-    }
-    function setQuickDate(d) { state.condDraft.date = d; renderConditionModal(); }
-    function applyTimePreset(s, e) {
-      state.condDraft.startTime = s;
-      state.condDraft.endTime = e;
-      document.getElementById('condStartTimeInput').value = s;
-      document.getElementById('condEndTimeInput').value = e;
-    }
-    async function saveConditionRule() {
-      const d = state.condDraft;
-      const entry = findFormActivityEntry(d.activity, d.item);
-      const rule = {
-        id: d.editingId || randomKey8(),
-        activity: d.activity || 'all',
-        item: d.item || 'all',
-        date: (d.date || '').trim() || 'all',
-        displayStartTime: d.startTime || '06:00',
-        displayEndTime: d.endTime || '12:00',
-        isEnabled: true,
-        formActivityRow: entry ? entry.sheetRow : 0
-      };
-      const existingIdx = state.scheduleRules.findIndex(r => r.id === rule.id);
-      const next = existingIdx >= 0
-        ? state.scheduleRules.map(r => r.id === rule.id ? rule : r)
-        : [...state.scheduleRules, rule];
-      saveRules(next);
-      if (rule.formActivityRow >= 2) {
-        postToAppsScript({
-          action: 'updateFormActivity',
-          row: rule.formActivityRow,
-          date: rule.date,
-          time: `${rule.displayStartTime}-${rule.displayEndTime}`
-        }).catch(() => {});
-      }
-      state.condDraft.editingId = null;
-      renderConditionModal();
-      renderTickets();
-      showToast(existingIdx >= 0 ? 'อัปเดตเงื่อนไขแล้ว ✅' : 'เพิ่มเงื่อนไขเรียบร้อยแล้ว ✅');
-    }
-    function cancelEditRule() { state.condDraft.editingId = null; renderConditionModal(); }
-    function editRule(id) {
-      const r = state.scheduleRules.find(x => x.id === id);
-      if (!r) return;
-      state.condDraft = { editingId: r.id, activity: r.activity, item: r.item, date: r.date, startTime: r.displayStartTime, endTime: r.displayEndTime };
-      renderConditionModal();
-    }
-    function toggleRuleEnabled(id) {
-      saveRules(state.scheduleRules.map(r => r.id === id ? { ...r, isEnabled: !r.isEnabled } : r));
-      renderConditionModal();
-      renderTickets();
-    }
-    function deleteRule(id) {
-      saveRules(state.scheduleRules.filter(r => r.id !== id));
-      if (state.condDraft.editingId === id) state.condDraft.editingId = null;
-      renderConditionModal();
-      renderTickets();
-      showToast('ลบเงื่อนไขแล้ว');
-    }
-    function renderConditionModal() {
-      const d = state.condDraft;
-      const acts = allScheduleActivities();
-      const actSel = document.getElementById('condActivitySelect');
-      actSel.innerHTML = `<option value="all">ทุกกิจกรรม</option>` + acts.map(a => `<option value="${esc(a)}" ${d.activity === a ? 'selected' : ''}>${esc(a)}</option>`).join('');
-
-      const items = itemsForScheduleActivity(d.activity);
-      const itemSel = document.getElementById('condItemSelect');
-      itemSel.innerHTML = `<option value="all">ทุกรายการ</option>` + items.map(it => `<option value="${esc(it)}" ${d.item === it ? 'selected' : ''}>${esc(it)}</option>`).join('');
-
-      document.getElementById('condDateInput').value = d.date === 'all' ? 'ทุกวัน' : d.date;
-      document.getElementById('condStartTimeInput').value = d.startTime;
-      document.getElementById('condEndTimeInput').value = d.endTime;
-      document.getElementById('condFormHeader').textContent = d.editingId ? '✏️ แก้ไขเงื่อนไขที่เลือก' : '➕ กำหนดเงื่อนไขใหม่ (กำหนดล่วงหน้าได้)';
-      document.getElementById('condSaveRuleBtn').textContent = d.editingId ? '💾 บันทึกการแก้ไข' : '➕ เพิ่มเงื่อนไข';
-      document.getElementById('condCancelEditBtn').classList.toggle('hidden', !d.editingId);
-
-      const quickDates = [
-        { label: 'วันนี้', val: todayThaiDate() },
-        { label: 'พรุ่งนี้', val: tomorrowThaiDate() },
-        { label: 'ทุกวัน', val: 'all' }
-      ];
-      document.getElementById('condDateQuickChips').innerHTML = quickDates.map(qd => `
-        <button onclick="setQuickDate('${esc(qd.val)}')" class="px-2.5 py-1 rounded-lg border text-[11px] font-bold shrink-0 ${d.date === qd.val ? 'border-pink-500 bg-pink-500 text-white' : 'border-slate-300 bg-white dark:bg-slate-800'}">${esc(qd.label)}</button>
-      `).join('');
-
-      document.getElementById('condRulesCountTitle').textContent = `📋 เงื่อนไขที่กำหนดไว้ (${state.scheduleRules.length})`;
-      const listEl = document.getElementById('condRulesList');
-      if (!state.scheduleRules.length) {
-        listEl.innerHTML = `<div class="text-center py-4 text-xs text-slate-400">ยังไม่มีเงื่อนไขที่บันทึกไว้</div>`;
-      } else {
-        listEl.innerHTML = state.scheduleRules.map(r => {
-          const active = isRuleActiveNow(r);
-          return `
-            <div class="rounded-xl border ${active ? 'border-emerald-300 bg-emerald-50/40 dark:bg-emerald-950/20' : 'border-slate-200 dark:border-slate-700'} p-3 flex items-center justify-between gap-2">
-              <div class="min-w-0 flex-1">
-                <div class="font-bold text-xs sm:text-sm truncate">${active ? '🟢 ' : r.isEnabled ? '⏳ ' : '⏸️ '}${esc(r.activity === 'all' ? 'ทุกกิจกรรม' : r.activity)} • ${esc(r.item === 'all' ? 'ทุกรายการ' : r.item)}</div>
-                <div class="text-[11px] text-slate-500">📅 ${esc(r.date === 'all' ? 'ทุกวัน' : r.date)} • ⏰ ${esc(r.displayStartTime)}-${esc(r.displayEndTime)}</div>
-              </div>
-              <div class="flex items-center gap-1 shrink-0">
-                <button onclick="toggleRuleEnabled('${esc(r.id)}')" class="px-2 py-1 rounded-lg border text-[11px] font-bold ${r.isEnabled ? 'border-emerald-400 text-emerald-700' : 'border-slate-300 text-slate-500'}">${r.isEnabled ? 'เปิด' : 'ปิด'}</button>
-                <button onclick="editRule('${esc(r.id)}')" class="p-1.5 rounded-lg hover:bg-slate-100 text-xs">✏️</button>
-                <button onclick="deleteRule('${esc(r.id)}')" class="p-1.5 rounded-lg hover:bg-rose-50 text-xs">🗑️</button>
-              </div>
-            </div>`;
-        }).join('');
-      }
+    } else {
+      statusMsg = "บันทึกชีตแล้ว (เปิดนอกแอป LINE จึงไม่ส่งเข้าแชต)";
     }
 
-    // ---- Summary Tab ----
-    function renderSummary() {
-      const q = (state.summarySearch || '').trim().toLowerCase();
-      const filtered = state.summaryStats.filter(s => !q || s.activity.toLowerCase().includes(q) || s.item.toLowerCase().includes(q) || s.key.toLowerCase().includes(q));
-      const totalCurrent = filtered.reduce((sum, s) => sum + (s.current || 0), 0);
-      document.getElementById('summaryTotalBadge').textContent = `รวม ${totalCurrent}`;
-      const grid = document.getElementById('summaryGridContainer');
-      if (!filtered.length) {
-        grid.innerHTML = `<div class="col-span-full text-center py-10 text-xs text-slate-400">🐾 ไม่พบข้อมูลสรุปยอดจอง</div>`;
-        return;
-      }
-      grid.innerHTML = filtered.map(s => {
-        const pct = s.amount > 0 ? Math.min(100, Math.round((s.current / s.amount) * 100)) : 0;
-        return `
-          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-pink-100 dark:border-slate-800 p-4 space-y-2.5">
-            <div class="flex items-start justify-between gap-2">
-              <div class="min-w-0">
-                <div class="font-extrabold text-sm truncate">${esc(s.activity)}</div>
-                <div class="text-xs text-slate-500 truncate">${esc(s.item)}</div>
-              </div>
-              <span class="px-2.5 py-1 rounded-full bg-pink-100 text-pink-700 text-xs font-extrabold shrink-0">${s.current} / ${s.amount}</span>
-            </div>
-            <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden"><div class="h-full bg-pink-500 rounded-full" style="width:${pct}%"></div></div>
-            <div class="grid grid-cols-4 gap-1 text-center text-[11px]">
-              <div class="bg-slate-50 dark:bg-slate-800 rounded-lg py-1"><div class="text-slate-400">ยอดเต็ม</div><div class="font-bold">${s.amount}</div></div>
-              <div class="bg-rose-50 dark:bg-rose-950/40 rounded-lg py-1"><div class="text-rose-500">ยกเลิก</div><div class="font-bold text-rose-600">${s.cancel}</div></div>
-              <div class="bg-emerald-50 dark:bg-emerald-950/40 rounded-lg py-1"><div class="text-emerald-600">คงเหลือ</div><div class="font-bold text-emerald-700">${s.current}</div></div>
-              <div class="bg-amber-50 dark:bg-amber-950/40 rounded-lg py-1"><div class="text-amber-600">รับตั๋ว</div><div class="font-bold text-amber-700">${s.ticket}</div></div>
-            </div>
-          </div>`;
-      }).join('');
+    document.getElementById('form').style.display = "none";
+    document.getElementById('summary').style.display = "block";
+    document.getElementById('lineSendStatus').innerText = statusMsg;
+    document.getElementById('sumText').innerHTML = messagesPerPerson
+      .map(msg => `<div class="summary-card">${msg}</div>`)
+      .join("");
+
+  } catch (error) {
+    console.error(error);
+    alert("เกิดข้อผิดพลาดในการเชื่อมต่อ");
+  } finally {
+    btn.textContent = "🚀 บันทึกและส่งเข้า LINE";
+    checkButtons();
+  }
+}
+
+function startNewSession() {
+  allEntries = [];
+  renderCart();
+  document.getElementById('activity').selectedIndex = 0;
+  document.getElementById('item').innerHTML = '<option value="">-- เลือกรายการ --</option>';
+  document.getElementById('summary').style.display = 'none';
+  document.getElementById('form').style.display = 'block';
+  checkButtons();
+}
+
+
+async function loadMyBookings() {
+  const container = document.getElementById("bookingListContainer");
+  // ค้นหาด้วย userId ของบัญชี LINE ที่เปิด LIFF อยู่
+  const phoneQuery = "";
+  const userIdQuery = profile.userId || "";
+
+  if (!userIdQuery) {
+    container.innerHTML = `<div class="empty-state">ไม่มีข้อมูล</div>`;
+    return;
+  }
+
+  container.innerHTML = `<div class="empty-state">⏳ กำลังค้นหารายการจอง...</div>`;
+
+  const seq = ++bookingRequestSeq;
+  try {
+    const query = `mode=mybookings&userId=${encodeURIComponent(userIdQuery)}&phone=${encodeURIComponent(phoneQuery)}`;
+    const data = await requestGasGet(query);
+    if (seq !== bookingRequestSeq) return;
+    loadedBookings = Array.isArray(data) ? data : (data && Array.isArray(data.items) ? data.items : []);
+
+    if (loadedBookings.length === 0) {
+      const msg = "ไม่มีข้อมูล";
+      container.innerHTML = `<div class="empty-state">${msg}</div>`;
+      return;
     }
 
-    // ---- Settings Modal ----
-    function openSettingsModal() {
-      document.getElementById('settingLiffId').value = state.liffId || '';
-      document.getElementById('settingBotId').value = state.botId || CONFIG.DEFAULT_BOT_ID;
-      document.getElementById('settingWebAppUrl').value = state.webAppUrl || CONFIG.DEFAULT_WEB_APP_URL;
-      document.getElementById('settingsModal').classList.remove('hidden');
-    }
-    function closeSettingsModal() { document.getElementById('settingsModal').classList.add('hidden'); }
-    function saveSettings() {
-      const lid = (document.getElementById('settingLiffId').value || '').trim();
-      const bid = (document.getElementById('settingBotId').value || '').trim() || CONFIG.DEFAULT_BOT_ID;
-      const url = (document.getElementById('settingWebAppUrl').value || '').trim() || CONFIG.DEFAULT_WEB_APP_URL;
-      state.liffId = lid; state.botId = bid; state.webAppUrl = url;
-      localStorage.setItem(LS_KEYS.LIFF_ID, lid);
-      localStorage.setItem(LS_KEYS.BOT_ID, bid);
-      localStorage.setItem(LS_KEYS.WEB_APP_URL, url);
-      closeSettingsModal();
-      renderChats();
-      if (lid && !state.liffReady) initLiff();
-      showToast('บันทึกการตั้งค่าเรียบร้อยแล้ว ✨');
-    }
+    container.innerHTML = loadedBookings.map((b, idx) => `
+      <div class="booking-card" id="bookingCard_${idx}">
+        <div class="booking-card-header">
+          <span>👤 ${b.inputName}</span>
+        </div>
+        <div>📱 เบอร์โทร: ${b.phone}</div>
+        <div>🎀 กิจกรรม: <strong>${b.activity}</strong></div>
+        <div>🎁 รายการ: ${b.item}</div>
+        <button type="button" class="btn-cancel-item" onclick="cancelBookingItem(${idx}, this)">
+          ❌ ยกเลิกรายการนี้
+        </button>
+      </div>
+    `).join("");
+  } catch (err) {
+    console.error("Load bookings error:", err);
+    container.innerHTML = `<div class="empty-state">⚠️ โหลดข้อมูลไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>`;
+  }
+}
 
-    // ---- LIFF Init & Boot ----
-    async function initLiff() {
-      if (!state.liffId || typeof liff === 'undefined') return;
+async function cancelBookingItem(index, btnEl) {
+  const item = loadedBookings[index];
+  if (!item) return;
+
+  const ok = await showConfirmCancel(item);
+  if (!ok) return;
+
+  btnEl.disabled = true;
+  btnEl.innerText = "⏳ กำลังยกเลิกรายการ...";
+
+  try {
+    await fetch(GAS_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain" },
+      body: JSON.stringify({
+        action: "cancelBooking",
+        row: item.row,
+        userId: profile.userId || item.userId || "",
+        displayName: profile.displayName || "",
+        inputName: item.inputName,
+        phone: item.phone,
+        activity: item.activity,
+        item: item.item,
+        travelTime: item.travelTime
+      })
+    });
+
+    const cancelMsg = [
+      "❌แจ้งยกเลิกร่วมกิจกรรม",
+      `👤 ${item.inputName}`,
+      `📱 ${item.phone}`,
+      `🎀 ${item.activity}`,
+      `🎁 ${item.item}`
+    ].join("\n");
+
+    if (typeof liff !== "undefined" && liff.isInClient()) {
       try {
-        await liff.init({ liffId: state.liffId });
-        state.liffReady = true;
-        document.getElementById('liffStatusText').textContent = liff.isInClient() ? '🟢 เชื่อมต่อ LINE LIFF แล้ว' : '🌐 เปิดผ่านเบราว์เซอร์ (LIFF Ready)';
-        if (liff.isLoggedIn()) {
-          const prof = await liff.getProfile();
-          state.liffProfile = prof;
-          document.getElementById('liffUserName').textContent = prof.displayName || 'Admin';
-          if (prof.pictureUrl) document.getElementById('liffUserAvatar').src = prof.pictureUrl;
-          document.getElementById('liffUserBadge').classList.remove('hidden');
-          document.getElementById('liffUserBadge').classList.add('flex');
-        }
+        await liff.sendMessages([{ type: "text", text: cancelMsg }]);
       } catch (e) {
-        document.getElementById('liffStatusText').textContent = '⚠️ LIFF: ' + (e.message || 'ตรวจสอบ LIFF ID');
+        console.error("Send cancel message error:", e);
       }
     }
 
-    function renderAll() {
-      renderChats();
-      renderBookings();
-      renderTickets();
-      renderSummary();
-    }
+    showPopup({
+      type: "success",
+      title: "ยกเลิกรายการสำเร็จ",
+      message: `${item.inputName}\n${item.activity} — ${item.item}`
+    });
+    loadMyBookings();
+  } catch (err) {
+    console.error("Cancel error:", err);
+    showPopup({
+      type: "error",
+      title: "ยกเลิกไม่สำเร็จ",
+      message: "เกิดข้อผิดพลาดในการยกเลิก กรุณาลองใหม่อีกครั้ง"
+    });
+    btnEl.disabled = false;
+    btnEl.innerText = "❌ ยกเลิกรายการนี้";
+  }
+}
 
-    function boot() {
-      applyDarkMode();
-      switchTab(state.activeTab);
-      initLiff();
-      refreshAll(true);
-      setInterval(() => {
-        if (state.activeTab === 'tickets' && !state.ticketShowReference) renderTickets();
-      }, 30000);
-    }
-
-    window.addEventListener('DOMContentLoaded', boot);
-  </script>
+init();
+</script>
 </body>
 </html>
