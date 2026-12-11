@@ -287,18 +287,6 @@ body {
   font-family: inherit;
 }
 
-.btn-search {
-  padding: 12px 16px;
-  border-radius: 12px;
-  border: none;
-  background: #0284c7;
-  color: #fff;
-  font-weight: 700;
-  font-size: 14px;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
 .popup-overlay {
   position: fixed;
   inset: 0;
@@ -530,7 +518,7 @@ body {
       📝 สำรองที่นั่ง
     </button>
     <button type="button" id="tabCancel" class="nav-tab tab-cancel-style" onclick="switchTab('cancel')">
-      ❌ ตรวจสอบ / ยกเลิก
+      ❌ ยกเลิก
     </button>
   </div>
 
@@ -545,10 +533,10 @@ body {
         <label for="phone">📞 เบอร์โทรศัพท์</label>
         <input type="tel"
           id="phone"
-          placeholder="กรอกเบอร์โทร 10 หลัก"
+          placeholder="กรอกเบอร์โทร 10 หลัก (ขึ้นต้นด้วย 0)"
           inputmode="numeric"
           maxlength="10"
-          oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10); checkButtons();" />
+          oninput="this.value=normalizePhoneInput(this.value); checkButtons();" />
       </div>
 
       <div class="form-group">
@@ -582,8 +570,12 @@ body {
         <div id="cartList"></div>
       </div>
 
+      <div id="addHint" style="display:none; text-align:center; color:#ef4444; font-size:13px; font-weight:600; margin-bottom:8px;">
+        👆 กรุณากด "เพิ่มลงรายการ" ก่อนจึงจะบันทึกได้
+      </div>
+
       <button id="saveBtn" class="btn-primary" onclick="submitAll()" disabled>
-        🚀 บันทึกและส่งแยกตามรายชื่อเข้า LINE
+        🚀 บันทึกและส่งเข้า LINE
       </button>
     </div>
 
@@ -600,15 +592,6 @@ body {
   </div>
 
   <div id="cancelSection" style="display: none;">
-    <div class="search-bar">
-      <input type="tel"
-        id="searchCancelPhone"
-        placeholder="ค้นหาด้วยเบอร์โทร"
-        inputmode="numeric"
-        maxlength="10"
-        oninput="onSearchPhoneInput(this)" />
-    </div>
-
     <div id="bookingListContainer" class="booking-list">
       <div class="empty-state">กำลังโหลดรายการของคุณ...</div>
     </div>
@@ -688,12 +671,15 @@ function closePopup() {
   if (typeof cb === "function") cb();
 }
 
-// ค้นหาอัตโนมัติ: ครบ 10 หลัก หรือเมื่อล้างช่อง (กลับไปใช้ LINE userId)
-function onSearchPhoneInput(el) {
-  el.value = el.value.replace(/[^0-9]/g, '').slice(0, 10);
-  if (el.value.length === 10 || el.value.length === 0) {
-    loadMyBookings();
-  }
+// เบอร์โทรต้องขึ้นต้นด้วย 0 เสมอ: ถ้าพิมพ์เลขอื่นขึ้นก่อน ระบบเติม 0 นำหน้าให้
+function normalizePhoneInput(v) {
+  let d = String(v || '').replace(/[^0-9]/g, '');
+  if (d.length > 0 && d[0] !== '0') d = '0' + d;
+  return d.slice(0, 10);
+}
+
+function isValidPhone(p) {
+  return /^0\d{9}$/.test(String(p || ''));
 }
 
 function loadSavedUserInfo() {
@@ -702,7 +688,7 @@ function loadSavedUserInfo() {
     if (!raw) return;
     const saved = JSON.parse(raw);
     if (saved.inputName) document.getElementById('inputName').value = saved.inputName;
-    if (saved.phone) document.getElementById('phone').value = saved.phone;
+    if (saved.phone) document.getElementById('phone').value = normalizePhoneInput(saved.phone);
   } catch (e) {}
 }
 
@@ -927,11 +913,14 @@ function checkButtons() {
   const activity = document.getElementById('activity').value;
   const item = document.getElementById('item').value;
 
-  const hasValidPerson = inputName && phone.length === 10;
+  const hasValidPerson = inputName && isValidPhone(phone);
   const hasCurrentSelection = activity && item;
 
   document.getElementById("addItemBtn").disabled = !(hasValidPerson && hasCurrentSelection);
-  document.getElementById("saveBtn").disabled = !(allEntries.length > 0 || (hasValidPerson && hasCurrentSelection));
+  // ต้องกด "เพิ่มลงรายการ" ก่อนเสมอ (แม้ส่งคนเดียว) จึงจะบันทึกได้
+  document.getElementById("saveBtn").disabled = allEntries.length === 0;
+  document.getElementById("addHint").style.display =
+    (hasValidPerson && hasCurrentSelection) ? "block" : "none";
 }
 
 function clearPersonInputs() {
@@ -948,7 +937,7 @@ function addItemToList() {
   const phone = document.getElementById('phone').value.trim();
   const activity = document.getElementById('activity').value;
   const item = document.getElementById('item').value;
-  if (!inputName || phone.length !== 10 || !activity || !item) return;
+  if (!inputName || !isValidPhone(phone) || !activity || !item) return;
 
   const travelTime = activities.find(a => a.activity === activity && a.item === item)?.travelTime || "13.30 น.";
 
@@ -1064,19 +1053,10 @@ async function submitAll() {
   btn.disabled = true;
   btn.textContent = "⌛ กำลังบันทึกและส่งข้อความ...";
 
-  const inputName = document.getElementById('inputName').value.trim();
-  const phone = document.getElementById('phone').value.trim();
-  const curActivity = document.getElementById('activity').value;
-  const curItem = document.getElementById('item').value;
-
-  if (inputName && phone.length === 10 && curActivity && curItem) {
-    const isDuplicate = allEntries.some(
-      x => x.inputName === inputName && x.phone === phone && x.activity === curActivity && x.item === curItem
-    );
-    if (!isDuplicate) {
-      const travelTime = activities.find(a => a.activity === curActivity && a.item === curItem)?.travelTime || "13.30 น.";
-      allEntries.push({ inputName, phone, activity: curActivity, item: curItem, travelTime });
-    }
+  if (allEntries.length === 0) {
+    btn.textContent = "🚀 บันทึกและส่งเข้า LINE";
+    checkButtons();
+    return;
   }
 
   const groupedPeople = groupEntriesByPerson(allEntries);
@@ -1137,7 +1117,7 @@ async function submitAll() {
     alert("เกิดข้อผิดพลาดในการเชื่อมต่อ");
   } finally {
     btn.disabled = false;
-    btn.textContent = "🚀 บันทึกและส่งแยกตามรายชื่อเข้า LINE";
+    btn.textContent = "🚀 บันทึกและส่งเข้า LINE";
   }
 }
 
@@ -1154,12 +1134,12 @@ function startNewSession() {
 
 async function loadMyBookings() {
   const container = document.getElementById("bookingListContainer");
-  const phoneQuery = document.getElementById("searchCancelPhone").value.trim();
-  // ใช้ userId ของบัญชี LINE ที่เปิด LIFF อยู่ (ถ้ากรอกเบอร์โทรจะค้นด้วยเบอร์โทรแทน)
-  const userIdQuery = phoneQuery ? "" : (profile.userId || "");
+  // ค้นหาด้วย userId ของบัญชี LINE ที่เปิด LIFF อยู่
+  const phoneQuery = "";
+  const userIdQuery = profile.userId || "";
 
-  if (!phoneQuery && !userIdQuery) {
-    container.innerHTML = `<div class="empty-state">กรอกเบอร์โทรศัพท์ 10 หลักเพื่อค้นหารายการ</div>`;
+  if (!userIdQuery) {
+    container.innerHTML = `<div class="empty-state">ไม่มีข้อมูล</div>`;
     return;
   }
 
