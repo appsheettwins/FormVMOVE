@@ -388,6 +388,11 @@ body {
   box-shadow: 0 8px 20px rgba(249, 115, 22, 0.35);
 }
 
+.popup-btn.warn {
+  background: linear-gradient(135deg, #fbbf24, #f97316);
+  box-shadow: 0 6px 15px rgba(249, 115, 22, 0.3);
+}
+
 .popup-detail {
   background: #f8fafc;
   border: 1px solid #e2e8f0;
@@ -646,11 +651,14 @@ let popupCloseCb = null;
 
 function showPopup({ type = "success", title = "", message = "", onClose = null } = {}) {
   const isError = type === "error";
+  const isWarn = type === "warn";
   const icon = document.getElementById("popupIcon");
   const btn = document.getElementById("popupBtn");
-  icon.textContent = isError ? "!" : "✓";
+  icon.textContent = (isError || isWarn) ? "!" : "✓";
   icon.classList.toggle("error", isError);
+  icon.classList.toggle("warn", isWarn);
   btn.classList.toggle("error", isError);
+  btn.classList.toggle("warn", isWarn);
   document.getElementById("popupTitle").textContent = title;
   document.getElementById("popupMessage").textContent = message;
   popupCloseCb = onClose;
@@ -957,7 +965,11 @@ function addItemToList() {
     x => x.inputName === inputName && x.phone === phone && x.activity === activity && x.item === item
   );
   if (isDuplicate) {
-    alert("รายชื่อและกิจกรรมนี้ถูกเพิ่มไว้แล้วครับ");
+    showPopup({
+      type: "warn",
+      title: "มีรายการนี้แล้ว",
+      message: `${inputName}\n🎀 ${activity}\n🎁 ${item}\n\nได้เพิ่มไว้ในรายการแล้ว ไม่ต้องเพิ่มซ้ำ`
+    });
     return;
   }
 
@@ -1128,7 +1140,11 @@ async function submitAll() {
 
   } catch (error) {
     console.error(error);
-    alert("เกิดข้อผิดพลาดในการเชื่อมต่อ");
+    showPopup({
+      type: "error",
+      title: "เชื่อมต่อไม่สำเร็จ",
+      message: "เกิดข้อผิดพลาดในการเชื่อมต่อ กรุณาลองใหม่อีกครั้ง"
+    });
   } finally {
     btn.textContent = "🚀 บันทึกและส่งเข้า LINE";
     checkButtons();
