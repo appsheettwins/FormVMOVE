@@ -394,6 +394,8 @@ body {
 }
 
 .popup-detail {
+  max-height: 40vh;
+  overflow-y: auto;
   background: #f8fafc;
   border: 1px solid #e2e8f0;
   border-left: 4px solid #ef4444;
@@ -464,6 +466,73 @@ body {
   background: #dcfce7;
   color: #15803d;
   font-weight: 700;
+}
+
+.booking-card {
+  cursor: pointer;
+  display: block;
+  transition: var(--transition);
+}
+
+.booking-card.selected {
+  border-color: #fca5a5;
+  border-left-color: var(--danger-color);
+  background: #fef2f2;
+}
+
+.booking-card-header input[type="checkbox"],
+.cancel-toolbar input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  margin: 0 10px 0 0;
+  accent-color: var(--danger-color);
+  flex-shrink: 0;
+}
+
+.booking-card-header span {
+  flex: 1;
+}
+
+.booking-card-header {
+  justify-content: flex-start;
+}
+
+.cancel-toolbar {
+  position: sticky;
+  bottom: 0;
+  background: #ffffff;
+  padding: 10px 2px 2px;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.select-all {
+  display: flex;
+  align-items: center;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #0f172a;
+  cursor: pointer;
+}
+
+.btn-cancel-selected {
+  padding: 11px 16px;
+  border-radius: 10px;
+  border: none;
+  background: var(--danger-color);
+  color: #fff;
+  font-size: 14.5px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.btn-cancel-selected:disabled {
+  background: #cbd5e1;
+  cursor: not-allowed;
 }
 
 .btn-cancel-item {
@@ -628,7 +697,7 @@ body {
   <div class="popup-box">
     <div class="popup-icon warn">?</div>
     <div class="popup-title">ยืนยันการยกเลิก</div>
-    <div class="popup-message" style="margin-bottom:12px;">คุณต้องการยกเลิกรายการนี้ใช่หรือไม่</div>
+    <div id="confirmMessage" class="popup-message" style="margin-bottom:12px;">คุณต้องการยกเลิกรายการนี้ใช่หรือไม่</div>
     <div id="confirmDetail" class="popup-detail"></div>
     <div class="popup-actions">
       <button type="button" class="popup-btn ghost" onclick="resolveConfirm(false)">ไม่ยกเลิก</button>
@@ -667,12 +736,17 @@ function showPopup({ type = "success", title = "", message = "", onClose = null 
 
 let confirmResolver = null;
 
-function showConfirmCancel(item) {
+function showConfirmCancel(items) {
+  const list = Array.isArray(items) ? items : [items];
   const esc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  document.getElementById("confirmDetail").innerHTML =
-    `<div>👤 ${esc(item.inputName)}</div>` +
-    `<div>🎀 ${esc(item.activity)}</div>` +
-    `<div>🎁 ${esc(item.item)}</div>`;
+  document.getElementById("confirmMessage").textContent =
+    list.length > 1 ? `คุณต้องการยกเลิก ${list.length} รายการนี้ใช่หรือไม่` : "คุณต้องการยกเลิกรายการนี้ใช่หรือไม่";
+  document.getElementById("confirmDetail").innerHTML = list.map(it =>
+    `<div style="padding:6px 0; border-bottom:1px dashed #e2e8f0;">` +
+    `<div>👤 ${esc(it.inputName)}</div>` +
+    `<div>🎀 ${esc(it.activity)}</div>` +
+    `<div>🎁 ${esc(it.item)}</div></div>`
+  ).join("");
   document.getElementById("confirmOverlay").classList.add("show");
   return new Promise(resolve => { confirmResolver = resolve; });
 }
@@ -1189,33 +1263,89 @@ async function loadMyBookings() {
     }
 
     container.innerHTML = loadedBookings.map((b, idx) => `
-      <div class="booking-card" id="bookingCard_${idx}">
+      <label class="booking-card" id="bookingCard_${idx}" for="bk_${idx}">
         <div class="booking-card-header">
+          <input type="checkbox" id="bk_${idx}" class="bk-check" value="${idx}" onchange="updateCancelSelection()">
           <span>👤 ${b.inputName}</span>
         </div>
         <div>📱 เบอร์โทร: ${b.phone}</div>
         <div>🎀 กิจกรรม: <strong>${b.activity}</strong></div>
         <div>🎁 รายการ: ${b.item}</div>
-        <button type="button" class="btn-cancel-item" onclick="cancelBookingItem(${idx}, this)">
-          ❌ ยกเลิกรายการนี้
+      </label>
+    `).join("") + `
+      <div class="cancel-toolbar">
+        <label class="select-all">
+          <input type="checkbox" id="selectAllBookings" onchange="toggleSelectAll(this.checked)">เลือกทั้งหมด
+        </label>
+        <button type="button" id="cancelSelectedBtn" class="btn-cancel-selected" onclick="cancelSelectedBookings()" disabled>
+          ❌ ยกเลิกที่เลือก (0)
         </button>
-      </div>
-    `).join("");
+      </div>`;
   } catch (err) {
     console.error("Load bookings error:", err);
     container.innerHTML = `<div class="empty-state">⚠️ โหลดข้อมูลไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>`;
   }
 }
 
-async function cancelBookingItem(index, btnEl) {
-  const item = loadedBookings[index];
-  if (!item) return;
+function getSelectedBookingIndexes() {
+  return Array.from(document.querySelectorAll(".bk-check:checked")).map(el => Number(el.value));
+}
 
-  const ok = await showConfirmCancel(item);
+function updateCancelSelection() {
+  const all = document.querySelectorAll(".bk-check");
+  const selected = getSelectedBookingIndexes();
+  all.forEach(el => {
+    const card = document.getElementById("bookingCard_" + el.value);
+    if (card) card.classList.toggle("selected", el.checked);
+  });
+  const btn = document.getElementById("cancelSelectedBtn");
+  if (btn) {
+    btn.disabled = selected.length === 0;
+    btn.textContent = `❌ ยกเลิกที่เลือก (${selected.length})`;
+  }
+  const allBox = document.getElementById("selectAllBookings");
+  if (allBox) allBox.checked = all.length > 0 && selected.length === all.length;
+}
+
+function toggleSelectAll(checked) {
+  document.querySelectorAll(".bk-check").forEach(el => { el.checked = checked; });
+  updateCancelSelection();
+}
+
+// รวมรายการที่ยกเลิกเป็นข้อความเดียว (แยกตามชื่อ → กิจกรรม)
+function buildCancelMessage(items) {
+  const people = new Map();
+  items.forEach(it => {
+    const key = it.inputName + "|" + it.phone;
+    if (!people.has(key)) people.set(key, { inputName: it.inputName, phone: it.phone, acts: new Map() });
+    const p = people.get(key);
+    if (!p.acts.has(it.activity)) p.acts.set(it.activity, []);
+    p.acts.get(it.activity).push(it.item);
+  });
+
+  const lines = [items.length > 1 ? `❌แจ้งยกเลิกร่วมกิจกรรม (${items.length} รายการ)` : "❌แจ้งยกเลิกร่วมกิจกรรม"];
+  Array.from(people.values()).forEach((p, i) => {
+    if (i > 0) lines.push("");
+    lines.push(`👤 ${p.inputName}`);
+    lines.push(`📱 ${p.phone}`);
+    p.acts.forEach((subs, act) => {
+      lines.push(`🎀 ${act}`);
+      subs.forEach(sub => lines.push(`🎁 ${sub}`));
+    });
+  });
+  return lines.join("\n");
+}
+
+async function cancelSelectedBookings() {
+  const items = getSelectedBookingIndexes().map(i => loadedBookings[i]).filter(Boolean);
+  if (items.length === 0) return;
+
+  const ok = await showConfirmCancel(items);
   if (!ok) return;
 
-  btnEl.disabled = true;
-  btnEl.innerText = "⏳ กำลังยกเลิกรายการ...";
+  const btn = document.getElementById("cancelSelectedBtn");
+  btn.disabled = true;
+  btn.textContent = "⏳ กำลังยกเลิกรายการ...";
 
   try {
     await fetch(GAS_URL, {
@@ -1223,29 +1353,24 @@ async function cancelBookingItem(index, btnEl) {
       mode: "no-cors",
       headers: { "Content-Type": "text/plain" },
       body: JSON.stringify({
-        action: "cancelBooking",
-        row: item.row,
-        userId: profile.userId || item.userId || "",
+        action: "cancelBookingBatch",
+        userId: profile.userId || "",
         displayName: profile.displayName || "",
-        inputName: item.inputName,
-        phone: item.phone,
-        activity: item.activity,
-        item: item.item,
-        travelTime: item.travelTime
+        items: items.map(it => ({
+          row: it.row,
+          userId: profile.userId || it.userId || "",
+          inputName: it.inputName,
+          phone: it.phone,
+          activity: it.activity,
+          item: it.item,
+          travelTime: it.travelTime
+        }))
       })
     });
 
-    const cancelMsg = [
-      "❌แจ้งยกเลิกร่วมกิจกรรม",
-      `👤 ${item.inputName}`,
-      `📱 ${item.phone}`,
-      `🎀 ${item.activity}`,
-      `🎁 ${item.item}`
-    ].join("\n");
-
     if (typeof liff !== "undefined" && liff.isInClient()) {
       try {
-        await liff.sendMessages([{ type: "text", text: cancelMsg }]);
+        await liff.sendMessages([{ type: "text", text: buildCancelMessage(items) }]);
       } catch (e) {
         console.error("Send cancel message error:", e);
       }
@@ -1254,7 +1379,9 @@ async function cancelBookingItem(index, btnEl) {
     showPopup({
       type: "success",
       title: "ยกเลิกรายการสำเร็จ",
-      message: `${item.inputName}\n${item.activity} — ${item.item}`
+      message: items.length > 1
+        ? `ยกเลิก ${items.length} รายการเรียบร้อยแล้ว`
+        : `${items[0].inputName}\n${items[0].activity} — ${items[0].item}`
     });
     loadMyBookings();
   } catch (err) {
@@ -1264,8 +1391,7 @@ async function cancelBookingItem(index, btnEl) {
       title: "ยกเลิกไม่สำเร็จ",
       message: "เกิดข้อผิดพลาดในการยกเลิก กรุณาลองใหม่อีกครั้ง"
     });
-    btnEl.disabled = false;
-    btnEl.innerText = "❌ ยกเลิกรายการนี้";
+    updateCancelSelection();
   }
 }
 
